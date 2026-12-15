@@ -1,0 +1,2110 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cloud & AI Engineering — SMARTER Jira Kanban & 8-Month Roadmap</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <!-- Font Awesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            jira: {
+              darkBg: '#0B0F19',
+              darkSurface: '#111827',
+              darkCard: '#1E293B',
+              darkBorder: '#334155',
+              blue: '#3B82F6',
+              indigo: '#6366F1',
+            }
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    /* Custom scrollbar for Jira board & drawers */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(148, 163, 184, 0.35);
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: rgba(148, 163, 184, 0.55);
+    }
+
+    /* Smooth drag styling */
+    .kanban-card {
+      transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
+    }
+    .kanban-card:hover {
+      transform: translateY(-2px);
+    }
+    .kanban-card.dragging {
+      opacity: 0.45;
+      transform: scale(0.98);
+    }
+    .kanban-column.drag-over {
+      background-color: rgba(99, 102, 241, 0.09);
+      border-color: rgba(99, 102, 241, 0.6);
+    }
+
+    /* Custom subtle grid background */
+    .bg-grid-pattern {
+      background-size: 28px 28px;
+      background-image: radial-gradient(circle, rgba(148, 163, 184, 0.12) 1px, transparent 1px);
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 dark:bg-jira-darkBg dark:text-slate-100 font-sans antialiased min-h-screen flex flex-col selection:bg-indigo-500 selection:text-white">
+
+  <!-- TOP ENTERPRISE NAVIGATION BAR (Multi-Page Router) -->
+  <header class="sticky top-0 z-30 border-b border-slate-200 dark:border-slate-800 bg-white/90 dark:bg-jira-darkSurface/90 backdrop-blur-md">
+    <div class="max-w-[1600px] mx-auto px-4 sm:px-6">
+      <div class="flex flex-wrap items-center justify-between gap-3 py-3">
+        <!-- Brand & Project Header -->
+        <div class="flex items-center gap-3">
+          <div class="w-9 h-9 rounded-lg bg-gradient-to-br from-indigo-600 to-blue-500 flex items-center justify-center text-white shadow-md shadow-indigo-500/20">
+            <i class="fa-solid fa-cloud-bolt text-base"></i>
+          </div>
+          <div>
+            <div class="flex items-center gap-2">
+              <span class="font-mono text-xs font-semibold px-2 py-0.5 rounded bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 border border-indigo-500/20">CAI-2027</span>
+              <h1 class="text-sm sm:text-base font-bold tracking-tight">Cloud & AI Principal Engineering Track</h1>
+            </div>
+            <p class="text-xs text-slate-500 dark:text-slate-400 hidden sm:block">Dec 2026 – Jul 2027 (8 Months / 32 Weeks) • SMARTER Data-Driven Execution</p>
+          </div>
+        </div>
+
+        <!-- Multi-Page Navigation Tabs -->
+        <nav aria-label="Primary Views" class="flex items-center gap-1 bg-slate-100 dark:bg-slate-900/90 p-1 rounded-xl border border-slate-200 dark:border-slate-800 overflow-x-auto max-w-full">
+          <button onclick="navigateTo('board')" id="nav-board" class="nav-tab flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition-all whitespace-nowrap">
+            <i class="fa-solid fa-columns"></i>
+            <span>Jira Kanban</span>
+          </button>
+          <button onclick="navigateTo('roadmap')" id="nav-roadmap" class="nav-tab flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition-all whitespace-nowrap">
+            <i class="fa-solid fa-timeline"></i>
+            <span>8-Month SMARTER Roadmap</span>
+          </button>
+          <button onclick="navigateTo('telemetry')" id="nav-telemetry" class="nav-tab flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition-all whitespace-nowrap">
+            <i class="fa-solid fa-chart-line"></i>
+            <span>Evidence & Telemetry</span>
+          </button>
+          <button onclick="navigateTo('review')" id="nav-review" class="nav-tab flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition-all whitespace-nowrap">
+            <i class="fa-solid fa-clipboard-check"></i>
+            <span>SMARTER & Weekly Audit</span>
+          </button>
+        </nav>
+
+        <!-- Action Controls -->
+        <div class="flex items-center gap-2">
+          <button onclick="openCreateModal()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-xs sm:text-sm font-medium shadow-sm transition-colors">
+            <i class="fa-solid fa-plus"></i>
+            <span class="hidden md:inline">Create Ticket</span>
+          </button>
+          <button onclick="toggleTheme()" title="Toggle Light/Dark Mode" class="p-2 rounded-lg border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300 transition-colors">
+            <i id="theme-icon" class="fa-solid fa-sun text-sm"></i>
+          </button>
+          <button onclick="openResetModal()" title="Reset Board to Default" class="p-2 rounded-lg border border-slate-200 dark:border-slate-700 hover:bg-rose-50 dark:hover:bg-rose-950/40 text-slate-500 hover:text-rose-600 dark:text-slate-400 dark:hover:text-rose-400 transition-colors">
+            <i class="fa-solid fa-rotate-left text-sm"></i>
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- GLOBAL KPI TELEMETRY RIBBON -->
+  <div class="border-b border-slate-200 dark:border-slate-800 bg-white/50 dark:bg-slate-900/40">
+    <div class="max-w-[1600px] mx-auto px-4 sm:px-6 py-2.5 flex flex-wrap items-center justify-between gap-4 text-xs">
+      <div class="flex flex-wrap items-center gap-4 sm:gap-6">
+        <div class="flex items-center gap-2">
+          <span class="text-slate-500 dark:text-slate-400">Overall Completion:</span>
+          <div class="w-28 h-2 bg-slate-200 dark:bg-slate-800 rounded-full overflow-hidden">
+            <div id="global-progress-bar" class="h-full bg-gradient-to-r from-indigo-500 to-emerald-500 transition-all duration-500" style="width: 0%"></div>
+          </div>
+          <span id="global-progress-text" class="font-mono font-semibold text-indigo-600 dark:text-indigo-400">0%</span>
+        </div>
+        <div class="hidden sm:flex items-center gap-1.5">
+          <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+          <span class="text-slate-500 dark:text-slate-400">Verified Done:</span>
+          <span id="stat-done-count" class="font-mono font-semibold">0/28</span>
+        </div>
+        <div class="hidden md:flex items-center gap-1.5">
+          <span class="w-2 h-2 rounded-full bg-amber-500"></span>
+          <span class="text-slate-500 dark:text-slate-400">Active WIP:</span>
+          <span id="stat-wip-count" class="font-mono font-semibold">0</span>
+        </div>
+        <div class="hidden lg:flex items-center gap-1.5">
+          <span class="w-2 h-2 rounded-full bg-blue-500"></span>
+          <span class="text-slate-500 dark:text-slate-400">Engineering Days Logged:</span>
+          <span id="stat-days-count" class="font-mono font-semibold">0 / 124 Days</span>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 text-slate-500 dark:text-slate-400">
+        <i class="fa-solid fa-shield-halved text-indigo-500"></i>
+        <span>Production Benchmark Standard: <strong class="text-slate-700 dark:text-slate-200">L5/Senior Cloud & AI Systems Engineer</strong></span>
+      </div>
+    </div>
+  </div>
+
+  <!-- MAIN MULTI-PAGE CONTENT CONTAINER -->
+  <main class="flex-1 max-w-[1600px] w-full mx-auto px-4 sm:px-6 py-5">
+
+    <!-- ===================================================================== -->
+    <!-- PAGE 1: JIRA KANBAN BOARD                                             -->
+    <!-- ===================================================================== -->
+    <section id="page-board" class="page-section space-y-4">
+      <!-- Filter & Search Toolbar -->
+      <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3 bg-white dark:bg-jira-darkSurface p-3.5 rounded-xl border border-slate-200 dark:border-slate-800 shadow-sm">
+        <div class="flex flex-wrap items-center gap-2.5 flex-1">
+          <!-- Search input -->
+          <div class="relative flex-1 min-w-[200px] max-w-xs">
+            <i class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
+            <input type="text" id="filter-search" oninput="renderBoard()" placeholder="Search ticket ID, skill, KPI..."
+              class="w-full pl-8 pr-3 py-1.5 text-xs sm:text-sm rounded-lg bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 focus:outline-none focus:border-indigo-500" />
+          </div>
+
+          <!-- Phase / Epic Filter -->
+          <select id="filter-phase" onchange="renderBoard()" class="px-3 py-1.5 text-xs sm:text-sm rounded-lg bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 focus:outline-none focus:border-indigo-500">
+            <option value="ALL">All Phases (Epics)</option>
+            <option value="Phase 1">Phase 1: Cloud Core, Linux & Net (M1-2)</option>
+            <option value="Phase 2">Phase 2: Containers, K8s & IaC (M3-4)</option>
+            <option value="Phase 3">Phase 3: AI Engineering & Training (M5-6)</option>
+            <option value="Phase 4">Phase 4: MLOps, Inference & Scale (M7-8)</option>
+          </select>
+
+          <!-- Month Filter -->
+          <select id="filter-month" onchange="renderBoard()" class="px-3 py-1.5 text-xs sm:text-sm rounded-lg bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 focus:outline-none focus:border-indigo-500">
+            <option value="ALL">All Months (M1 – M8)</option>
+            <option value="1">Month 1 (Dec 2026) — Linux & Core Cloud</option>
+            <option value="2">Month 2 (Jan 2027) — Networking, IAM & CI/CD</option>
+            <option value="3">Month 3 (Feb 2027) — Terraform IaC & Docker</option>
+            <option value="4">Month 4 (Mar 2027) — Production Kubernetes (EKS)</option>
+            <option value="5">Month 5 (Apr 2027) — PyTorch, Data Pipelines & Training</option>
+            <option value="6">Month 6 (May 2027) — Distributed Fine-Tuning & Eval</option>
+            <option value="7">Month 7 (Jun 2027) — High-Throughput Inference (vLLM/Triton)</option>
+            <option value="8">Month 8 (Jul 2027) — GPU Autoscaling & Capstone</option>
+          </select>
+
+          <!-- Priority Filter -->
+          <select id="filter-priority" onchange="renderBoard()" class="px-3 py-1.5 text-xs sm:text-sm rounded-lg bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 focus:outline-none focus:border-indigo-500">
+            <option value="ALL">All Priorities</option>
+            <option value="Critical">Critical (P0)</option>
+            <option value="High">High (P1)</option>
+            <option value="Medium">Medium (P2)</option>
+          </select>
+        </div>
+
+        <div class="flex items-center justify-between lg:justify-end gap-3 text-xs text-slate-500 dark:text-slate-400">
+          <span><i class="fa-solid fa-hand-pointer mr-1 text-indigo-400"></i>Click any ticket for SMARTER & Evidence</span>
+          <button onclick="clearFilters()" class="text-indigo-600 dark:text-indigo-400 hover:underline font-medium">Reset Filters</button>
+        </div>
+      </div>
+
+      <!-- 5-Column Jira Kanban Board -->
+      <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-5 gap-4 items-start">
+        <!-- Column 1: Backlog -->
+        <div class="kanban-column bg-slate-100/80 dark:bg-jira-darkSurface/70 rounded-xl border border-slate-200 dark:border-slate-800 p-3 flex flex-col min-h-[540px]"
+             data-status="Backlog" ondragover="handleDragOver(event)" ondragleave="handleDragLeave(event)" ondrop="handleDrop(event, 'Backlog')">
+          <div class="flex items-center justify-between mb-3 px-1">
+            <div class="flex items-center gap-2">
+              <span class="w-2.5 h-2.5 rounded-full bg-slate-400"></span>
+              <h2 class="text-xs font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300">Backlog</h2>
+            </div>
+            <span id="count-Backlog" class="font-mono text-xs px-2 py-0.5 rounded-full bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-300">0</span>
+          </div>
+          <div id="col-Backlog" class="space-y-2.5 flex-1"></div>
+        </div>
+
+        <!-- Column 2: Ready for Sprint -->
+        <div class="kanban-column bg-slate-100/80 dark:bg-jira-darkSurface/70 rounded-xl border border-slate-200 dark:border-slate-800 p-3 flex flex-col min-h-[540px]"
+             data-status="Ready" ondragover="handleDragOver(event)" ondragleave="handleDragLeave(event)" ondrop="handleDrop(event, 'Ready')">
+          <div class="flex items-center justify-between mb-3 px-1">
+            <div class="flex items-center gap-2">
+              <span class="w-2.5 h-2.5 rounded-full bg-blue-500"></span>
+              <h2 class="text-xs font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300">Ready for Sprint</h2>
+            </div>
+            <span id="count-Ready" class="font-mono text-xs px-2 py-0.5 rounded-full bg-blue-500/10 text-blue-600 dark:text-blue-400">0</span>
+          </div>
+          <div id="col-Ready" class="space-y-2.5 flex-1"></div>
+        </div>
+
+        <!-- Column 3: In Progress -->
+        <div class="kanban-column bg-slate-100/80 dark:bg-jira-darkSurface/70 rounded-xl border border-slate-200 dark:border-slate-800 p-3 flex flex-col min-h-[540px]"
+             data-status="In Progress" ondragover="handleDragOver(event)" ondragleave="handleDragLeave(event)" ondrop="handleDrop(event, 'In Progress')">
+          <div class="flex items-center justify-between mb-3 px-1">
+            <div class="flex items-center gap-2">
+              <span class="w-2.5 h-2.5 rounded-full bg-amber-500 animate-pulse"></span>
+              <h2 class="text-xs font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300">In Progress</h2>
+            </div>
+            <span id="count-In Progress" class="font-mono text-xs px-2 py-0.5 rounded-full bg-amber-500/10 text-amber-600 dark:text-amber-400">0</span>
+          </div>
+          <div id="col-In Progress" class="space-y-2.5 flex-1"></div>
+        </div>
+
+        <!-- Column 4: In Review / Evidence Verification -->
+        <div class="kanban-column bg-slate-100/80 dark:bg-jira-darkSurface/70 rounded-xl border border-slate-200 dark:border-slate-800 p-3 flex flex-col min-h-[540px]"
+             data-status="In Review" ondragover="handleDragOver(event)" ondragleave="handleDragLeave(event)" ondrop="handleDrop(event, 'In Review')">
+          <div class="flex items-center justify-between mb-3 px-1">
+            <div class="flex items-center gap-2">
+              <span class="w-2.5 h-2.5 rounded-full bg-purple-500"></span>
+              <h2 class="text-xs font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300">Evidence Review</h2>
+            </div>
+            <span id="count-In Review" class="font-mono text-xs px-2 py-0.5 rounded-full bg-purple-500/10 text-purple-600 dark:text-purple-400">0</span>
+          </div>
+          <div id="col-In Review" class="space-y-2.5 flex-1"></div>
+        </div>
+
+        <!-- Column 5: Done -->
+        <div class="kanban-column bg-slate-100/80 dark:bg-jira-darkSurface/70 rounded-xl border border-slate-200 dark:border-slate-800 p-3 flex flex-col min-h-[540px]"
+             data-status="Done" ondragover="handleDragOver(event)" ondragleave="handleDragLeave(event)" ondrop="handleDrop(event, 'Done')">
+          <div class="flex items-center justify-between mb-3 px-1">
+            <div class="flex items-center gap-2">
+              <span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>
+              <h2 class="text-xs font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300">Done (Verified)</h2>
+            </div>
+            <span id="count-Done" class="font-mono text-xs px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-600 dark:text-emerald-400">0</span>
+          </div>
+          <div id="col-Done" class="space-y-2.5 flex-1"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- PAGE 2: 8-MONTH SMARTER MASTER ROADMAP                                -->
+    <!-- ===================================================================== -->
+    <section id="page-roadmap" class="page-section hidden space-y-6">
+      <div class="bg-white dark:bg-jira-darkSurface rounded-2xl border border-slate-200 dark:border-slate-800 p-6 shadow-sm">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-slate-200 dark:border-slate-800 pb-5">
+          <div>
+            <span class="text-xs font-mono uppercase tracking-wider text-indigo-600 dark:text-indigo-400 font-semibold">32-Week Execution Blueprint</span>
+            <h2 class="text-xl sm:text-2xl font-bold mt-1">8-Month Professional Cloud & AI Engineer Roadmap</h2>
+            <p class="text-sm text-slate-500 dark:text-slate-400 mt-1">Every milestone is engineered as a 2-to-7-day production sprint ticket backed by quantitative KPIs, benchmark facts, and verifiable artifacts.</p>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <span class="px-3 py-1.5 rounded-lg bg-blue-500/10 text-blue-600 dark:text-blue-400 text-xs font-semibold border border-blue-500/20">M1–M2: Cloud Core & Net</span>
+            <span class="px-3 py-1.5 rounded-lg bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 text-xs font-semibold border border-indigo-500/20">M3–M4: IaC & Kubernetes</span>
+            <span class="px-3 py-1.5 rounded-lg bg-purple-500/10 text-purple-600 dark:text-purple-400 text-xs font-semibold border border-purple-500/20">M5–M6: AI Training & LoRA</span>
+            <span class="px-3 py-1.5 rounded-lg bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 text-xs font-semibold border border-emerald-500/20">M7–M8: Inference & Scale</span>
+          </div>
+        </div>
+
+        <!-- Timeline container populated dynamically -->
+        <div id="roadmap-container" class="mt-6 space-y-8"></div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- PAGE 3: EVIDENCE & DATA-DRIVEN TELEMETRY                              -->
+    <!-- ===================================================================== -->
+    <section id="page-telemetry" class="page-section hidden space-y-6">
+      <!-- Top Summary Metric Cards -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div class="bg-white dark:bg-jira-darkSurface p-5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm">
+          <div class="flex items-center justify-between text-slate-500 dark:text-slate-400 text-xs font-medium">
+            <span>COMPLETED MILESTONES</span>
+            <i class="fa-solid fa-circle-check text-emerald-500 text-base"></i>
+          </div>
+          <div id="tel-done-val" class="text-3xl font-bold font-mono mt-2">0 / 28</div>
+          <p id="tel-done-sub" class="text-xs text-slate-500 dark:text-slate-400 mt-1">0% of 8-month syllabus verified</p>
+        </div>
+
+        <div class="bg-white dark:bg-jira-darkSurface p-5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm">
+          <div class="flex items-center justify-between text-slate-500 dark:text-slate-400 text-xs font-medium">
+            <span>STORY POINTS BURNED</span>
+            <i class="fa-solid fa-fire text-amber-500 text-base"></i>
+          </div>
+          <div id="tel-points-val" class="text-3xl font-bold font-mono mt-2">0 pts</div>
+          <p id="tel-points-sub" class="text-xs text-slate-500 dark:text-slate-400 mt-1">Out of 140 total engineering points</p>
+        </div>
+
+        <div class="bg-white dark:bg-jira-darkSurface p-5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm">
+          <div class="flex items-center justify-between text-slate-500 dark:text-slate-400 text-xs font-medium">
+            <span>VERIFIED EVIDENCE ARTIFACTS</span>
+            <i class="fa-solid fa-file-code text-indigo-500 text-base"></i>
+          </div>
+          <div id="tel-evidence-val" class="text-3xl font-bold font-mono mt-2">0</div>
+          <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Tickets with logged GitHub/Benchmark proofs</p>
+        </div>
+
+        <div class="bg-white dark:bg-jira-darkSurface p-5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm">
+          <div class="flex items-center justify-between text-slate-500 dark:text-slate-400 text-xs font-medium">
+            <span>ESTIMATED DEEP-WORK HOURS</span>
+            <i class="fa-solid fa-clock text-blue-500 text-base"></i>
+          </div>
+          <div id="tel-hours-val" class="text-3xl font-bold font-mono mt-2">0 hrs</div>
+          <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Based on 3.5 hrs/day focused lab execution</p>
+        </div>
+      </div>
+
+      <!-- Phase Progress & Evidence Vault -->
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <!-- Epic / Phase Completion Breakdown -->
+        <div class="lg:col-span-1 bg-white dark:bg-jira-darkSurface p-6 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm space-y-5">
+          <div>
+            <h3 class="text-base font-bold">Epic Completion Velocity</h3>
+            <p class="text-xs text-slate-500 dark:text-slate-400">Progress across the 4 core engineering pillars</p>
+          </div>
+          <div id="phase-bars-container" class="space-y-4"></div>
+
+          <div class="pt-4 border-t border-slate-200 dark:border-slate-800">
+            <h4 class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-3">Industry Benchmark Targets</h4>
+            <ul class="space-y-2 text-xs text-slate-600 dark:text-slate-300">
+              <li class="flex items-start gap-2"><i class="fa-solid fa-check text-emerald-500 mt-0.5"></i><span><strong>IaC Coverage:</strong> 100% reproducible Terraform/OpenTofu state (0 manual ClickOps).</span></li>
+              <li class="flex items-start gap-2"><i class="fa-solid fa-check text-emerald-500 mt-0.5"></i><span><strong>LLM Inference SLA:</strong> TTFT &lt; 250ms, p99 latency &lt; 1.8s on vLLM/Triton.</span></li>
+              <li class="flex items-start gap-2"><i class="fa-solid fa-check text-emerald-500 mt-0.5"></i><span><strong>GPU Utilization:</strong> &gt; 78% SM occupancy via continuous batching &amp; KEDA scale-to-zero.</span></li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- Verified Evidence & Portfolio Artifacts Log -->
+        <div class="lg:col-span-2 bg-white dark:bg-jira-darkSurface p-6 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm flex flex-col">
+          <div class="flex flex-wrap items-center justify-between gap-2 pb-4 border-b border-slate-200 dark:border-slate-800">
+            <div>
+              <h3 class="text-base font-bold">Verified Engineering Evidence Vault</h3>
+              <p class="text-xs text-slate-500 dark:text-slate-400">Audit trail of repositories, load-test benchmarks, and architecture proofs logged across tickets</p>
+            </div>
+            <span class="text-xs font-mono px-2.5 py-1 rounded-md bg-indigo-500/10 text-indigo-600 dark:text-indigo-400">Live Portfolio Feed</span>
+          </div>
+          <div id="evidence-vault-list" class="mt-4 space-y-3 overflow-y-auto max-h-[480px] pr-1"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- PAGE 4: SMARTER FRAMEWORK & WEEKLY AUDIT                              -->
+    <!-- ===================================================================== -->
+    <section id="page-review" class="page-section hidden space-y-6">
+      <!-- SMARTER Framework Matrix -->
+      <div class="bg-white dark:bg-jira-darkSurface p-6 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm">
+        <div class="max-w-3xl">
+          <span class="text-xs font-mono uppercase tracking-wider text-indigo-600 dark:text-indigo-400 font-semibold">Execution Methodology</span>
+          <h2 class="text-xl sm:text-2xl font-bold mt-1">Why Every Ticket Enforces the SMARTER Standard</h2>
+          <p class="text-sm text-slate-500 dark:text-slate-400 mt-1">
+            Junior learners watch passive tutorials ("watch AWS video"). Professional Cloud &amp; AI Engineers ship measurable, peer-reviewable infrastructure and model artifacts under strict SLA constraints.
+          </p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mt-6">
+          <div class="p-4 rounded-xl bg-slate-50 dark:bg-slate-900/80 border border-slate-200 dark:border-slate-800">
+            <div class="w-8 h-8 rounded-lg bg-blue-500/10 text-blue-500 font-mono font-bold flex items-center justify-center mb-3">S</div>
+            <h3 class="font-bold text-sm">Specific</h3>
+            <p class="text-xs text-slate-600 dark:text-slate-400 mt-1">Defines exact CLI tools, cloud APIs, kernel parameters, or model architectures to build—zero vague "study" tasks.</p>
+          </div>
+          <div class="p-4 rounded-xl bg-slate-50 dark:bg-slate-900/80 border border-slate-200 dark:border-slate-800">
+            <div class="w-8 h-8 rounded-lg bg-indigo-500/10 text-indigo-500 font-mono font-bold flex items-center justify-center mb-3">M</div>
+            <h3 class="font-bold text-sm">Measurable</h3>
+            <p class="text-xs text-slate-600 dark:text-slate-400 mt-1">Hard quantitative thresholds: p99 latency in ms, tokens/sec, zero CVE high alerts, 100% `terraform plan` idempotency.</p>
+          </div>
+          <div class="p-4 rounded-xl bg-slate-50 dark:bg-slate-900/80 border border-slate-200 dark:border-slate-800">
+            <div class="w-8 h-8 rounded-lg bg-cyan-500/10 text-cyan-500 font-mono font-bold flex items-center justify-center mb-3">A</div>
+            <h3 class="font-bold text-sm">Achievable</h3>
+            <p class="text-xs text-slate-600 dark:text-slate-400 mt-1">Scoped to 2–7 days (7–24 focused engineering hours) with clear prerequisites so momentum never stalls.</p>
+          </div>
+          <div class="p-4 rounded-xl bg-slate-50 dark:bg-slate-900/80 border border-slate-200 dark:border-slate-800">
+            <div class="w-8 h-8 rounded-lg bg-emerald-500/10 text-emerald-500 font-mono font-bold flex items-center justify-center mb-3">R</div>
+            <h3 class="font-bold text-sm">Relevant</h3>
+            <p class="text-xs text-slate-600 dark:text-slate-400 mt-1">Directly maps to real-world Senior Cloud &amp; AI Platform interviews and production incident scenarios.</p>
+          </div>
+          <div class="p-4 rounded-xl bg-slate-50 dark:bg-slate-900/80 border border-slate-200 dark:border-slate-800">
+            <div class="w-8 h-8 rounded-lg bg-amber-500/10 text-amber-500 font-mono font-bold flex items-center justify-center mb-3">T</div>
+            <h3 class="font-bold text-sm">Time-bound</h3>
+            <p class="text-xs text-slate-600 dark:text-slate-400 mt-1">Fixed day-count boxing (e.g., Linux Internals in 3 Days) preventing perfectionism and tutorial purgatory.</p>
+          </div>
+          <div class="p-4 rounded-xl bg-slate-50 dark:bg-slate-900/80 border border-slate-200 dark:border-slate-800">
+            <div class="w-8 h-8 rounded-lg bg-rose-500/10 text-rose-500 font-mono font-bold flex items-center justify-center mb-3">E</div>
+            <h3 class="font-bold text-sm">Emotion</h3>
+            <p class="text-xs text-slate-600 dark:text-slate-400 mt-1">Anchors the intrinsic confidence shift—moving from "hoping the deploy works" to "owning distributed GPU clusters."</p>
+          </div>
+          <div class="p-4 rounded-xl bg-slate-50 dark:bg-slate-900/80 border border-slate-200 dark:border-slate-800 md:col-span-2">
+            <div class="w-8 h-8 rounded-lg bg-purple-500/10 text-purple-500 font-mono font-bold flex items-center justify-center mb-3">R</div>
+            <h3 class="font-bold text-sm">Reviewed (Evidence Gate)</h3>
+            <p class="text-xs text-slate-600 dark:text-slate-400 mt-1">No ticket enters <strong>Done</strong> without empirical proof: Git commit SHA, benchmark output log, or chaos-test verification.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Fresher vs Professional Cloud/AI Engineer Comparison + Weekly Audit -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <!-- Career Calibration Table -->
+        <div class="bg-white dark:bg-jira-darkSurface p-6 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm">
+          <h3 class="text-base font-bold mb-1">Fresher vs. Professional Cloud & AI Engineer Standard</h3>
+          <p class="text-xs text-slate-500 dark:text-slate-400 mb-4">Calibration matrix ensuring your portfolio demonstrates L5 production depth</p>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse text-xs">
+              <thead>
+                <tr class="border-b border-slate-200 dark:border-slate-700 text-slate-500 dark:text-slate-400">
+                  <th class="py-2.5 pr-3 font-semibold">Domain</th>
+                  <th class="py-2.5 px-3 font-semibold text-rose-500">Student / Fresher Approach</th>
+                  <th class="py-2.5 pl-3 font-semibold text-emerald-500">Professional Cloud & AI Standard</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-200 dark:divide-slate-800">
+                <tr>
+                  <td class="py-3 pr-3 font-semibold">Linux & Cloud</td>
+                  <td class="py-3 px-3 text-slate-500">Clicks AWS Console to launch EC2; runs `chmod 777`.</td>
+                  <td class="py-3 pl-3">Hardened Ubuntu AMI via Packer, systemd units, `ss`/`ebpf` profiling, least-privilege IAM roles.</td>
+                </tr>
+                <tr>
+                  <td class="py-3 pr-3 font-semibold">Infrastructure</td>
+                  <td class="py-3 px-3 text-slate-500">Manual resources, hardcoded keys, single-AZ VPC.</td>
+                  <td class="py-3 pl-3">Modular Terraform with remote S3+DynamoDB state locking, OIDC keyless CI/CD, multi-AZ NAT.</td>
+                </tr>
+                <tr>
+                  <td class="py-3 pr-3 font-semibold">Model Training</td>
+                  <td class="py-3 px-3 text-slate-500">Runs `.fit()` in a local Jupyter Notebook on tiny CSV.</td>
+                  <td class="py-3 pl-3">Containerized PyTorch DDP / QLoRA on spot GPUs, W&B experiment tracking, automated checkpointing.</td>
+                </tr>
+                <tr>
+                  <td class="py-3 pr-3 font-semibold">Deployment</td>
+                  <td class="py-3 px-3 text-slate-500">Wraps `model.predict()` in a single-worker Flask API.</td>
+                  <td class="py-3 pl-3">vLLM / Triton Inference Server on EKS with FP8/AWQ quantization, continuous batching &amp; KEDA GPU autoscaling.</td>
+                </tr>
+                <tr>
+                  <td class="py-3 pr-3 font-semibold">Observability</td>
+                  <td class="py-3 px-3 text-slate-500">Checks `print()` statements when things crash.</td>
+                  <td class="py-3 pl-3">Prometheus + Grafana DCGM GPU telemetry, OpenTelemetry traces, token drift &amp; hallucination eval gates.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Interactive Sunday Weekly Sprint Audit Checklist -->
+        <div class="bg-white dark:bg-jira-darkSurface p-6 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between mb-1">
+              <h3 class="text-base font-bold">Weekly Sunday "Reviewed" Audit Protocol</h3>
+              <span id="audit-score-badge" class="font-mono text-xs px-2.5 py-0.5 rounded-full bg-indigo-500/10 text-indigo-600 dark:text-indigo-400">0/6 Checked</span>
+            </div>
+            <p class="text-xs text-slate-500 dark:text-slate-400 mb-4">Complete every Sunday evening before pulling next week's sprint tickets</p>
+
+            <div id="weekly-audit-list" class="space-y-2.5"></div>
+          </div>
+
+          <div class="mt-6 pt-4 border-t border-slate-200 dark:border-slate-800 flex items-center justify-between">
+            <span class="text-xs text-slate-500 dark:text-slate-400">Resets automatically each sprint cycle</span>
+            <button onclick="resetWeeklyAudit()" class="text-xs font-medium text-indigo-600 dark:text-indigo-400 hover:underline">Clear Checklist</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ===================================================================== -->
+  <!-- JIRA TICKET DETAIL MODAL (SMARTER + SUBTASKS + EVIDENCE ARTIFACTS)    -->
+  <!-- ===================================================================== -->
+  <div id="ticket-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/75 backdrop-blur-sm p-3 sm:p-6 overflow-y-auto">
+    <div class="bg-white dark:bg-jira-darkSurface w-full max-w-4xl rounded-2xl border border-slate-200 dark:border-slate-700 shadow-2xl overflow-hidden my-auto max-h-[92vh] flex flex-col">
+      <!-- Modal Header -->
+      <div class="px-6 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between gap-4 bg-slate-50 dark:bg-slate-900/70">
+        <div class="flex flex-wrap items-center gap-2.5">
+          <span id="modal-ticket-id" class="font-mono text-xs font-bold px-2.5 py-1 rounded bg-indigo-600 text-white">CLD-101</span>
+          <span id="modal-ticket-phase" class="text-xs font-semibold px-2.5 py-1 rounded bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-300">Phase 1</span>
+          <span id="modal-ticket-timeline" class="font-mono text-xs text-slate-500 dark:text-slate-400">Month 1 • Week 1 • 3 Days</span>
+        </div>
+        <div class="flex items-center gap-2">
+          <select id="modal-status-select" onchange="updateTicketStatusFromModal()" class="text-xs font-semibold px-3 py-1.5 rounded-lg bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-600 focus:outline-none focus:border-indigo-500">
+            <option value="Backlog">Backlog</option>
+            <option value="Ready">Ready for Sprint</option>
+            <option value="In Progress">In Progress</option>
+            <option value="In Review">Evidence Review</option>
+            <option value="Done">Done (Verified)</option>
+          </select>
+          <button onclick="closeTicketModal()" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-600 dark:hover:text-white hover:bg-slate-200 dark:hover:bg-slate-800">
+            <i class="fa-solid fa-xmark text-lg"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- Modal Scrollable Body -->
+      <div class="p-6 overflow-y-auto space-y-6 flex-1">
+        <!-- Title & Quick Metadata -->
+        <div>
+          <h2 id="modal-ticket-title" class="text-xl sm:text-2xl font-bold leading-snug">Linux Internals, Bash Automation & Systemd Hardening in 3 Days</h2>
+          <div class="flex flex-wrap items-center gap-4 mt-3 text-xs text-slate-500 dark:text-slate-400">
+            <span><i class="fa-solid fa-hourglass-half text-indigo-500 mr-1"></i>Time-box: <strong id="modal-days-badge" class="text-slate-700 dark:text-slate-200">3 Days</strong></span>
+            <span><i class="fa-solid fa-layer-group text-blue-500 mr-1"></i>Story Points: <strong id="modal-points-badge" class="text-slate-700 dark:text-slate-200">5</strong></span>
+            <span><i class="fa-solid fa-flag text-amber-500 mr-1"></i>Priority: <strong id="modal-priority-badge" class="text-slate-700 dark:text-slate-200">Critical</strong></span>
+          </div>
+        </div>
+
+        <!-- Industry Benchmark Fact Callout -->
+        <div class="p-4 rounded-xl bg-indigo-500/10 border border-indigo-500/25 flex items-start gap-3">
+          <i class="fa-solid fa-chart-simple text-indigo-500 mt-0.5 text-base"></i>
+          <div>
+            <h4 class="text-xs font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">Production Fact & Industry Benchmark</h4>
+            <p id="modal-fact-text" class="text-xs sm:text-sm text-slate-700 dark:text-slate-200 mt-1 leading-relaxed"></p>
+          </div>
+        </div>
+
+        <!-- Full 7-Pillar SMARTER Specification Grid -->
+        <div>
+          <h3 class="text-sm font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-3 flex items-center gap-2">
+            <i class="fa-solid fa-bullseye text-indigo-500"></i>
+            <span>SMARTER Milestone Specification</span>
+          </h3>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-3" id="modal-smarter-grid"></div>
+        </div>
+
+        <!-- Interactive Subtasks Checklist -->
+        <div class="bg-slate-50 dark:bg-slate-900/60 p-4 rounded-xl border border-slate-200 dark:border-slate-800">
+          <div class="flex items-center justify-between mb-3">
+            <h3 class="text-sm font-bold flex items-center gap-2">
+              <i class="fa-solid fa-list-check text-emerald-500"></i>
+              <span>Execution Subtasks (Definition of Done Steps)</span>
+            </h3>
+            <span id="modal-subtask-progress" class="font-mono text-xs font-semibold text-emerald-600 dark:text-emerald-400">0/0 Completed</span>
+          </div>
+          <div id="modal-subtasks-list" class="space-y-2"></div>
+        </div>
+
+        <!-- Evidence & Empirical Proof Log (Saved to LocalStorage) -->
+        <div class="bg-slate-50 dark:bg-slate-900/60 p-4 rounded-xl border border-slate-200 dark:border-slate-800 space-y-3">
+          <div class="flex items-center justify-between">
+            <h3 class="text-sm font-bold flex items-center gap-2">
+              <i class="fa-solid fa-microscope text-purple-500"></i>
+              <span>Empirical Evidence & Benchmark Artifact Log</span>
+            </h3>
+            <span class="text-[11px] text-slate-500 dark:text-slate-400">Required before moving to Done</span>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-medium text-slate-600 dark:text-slate-300 mb-1">GitHub Repo / PR / Commit URL</label>
+              <input type="url" id="modal-evidence-url" placeholder="https://github.com/username/cloud-ai-lab/..."
+                class="w-full px-3 py-2 text-xs rounded-lg bg-white dark:bg-slate-950 border border-slate-300 dark:border-slate-700 focus:outline-none focus:border-indigo-500 font-mono" />
+            </div>
+            <div>
+              <label class="block text-xs font-medium text-slate-600 dark:text-slate-300 mb-1">Measured KPI / Benchmark Output</label>
+              <input type="text" id="modal-evidence-metric" placeholder="e.g. p99=142ms, 0 CVEs, terraform apply idempotent"
+                class="w-full px-3 py-2 text-xs rounded-lg bg-white dark:bg-slate-950 border border-slate-300 dark:border-slate-700 focus:outline-none focus:border-indigo-500 font-mono" />
+            </div>
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-600 dark:text-slate-300 mb-1">Architecture Notes / CLI Output / Retrospective Takeaways</label>
+            <textarea id="modal-evidence-notes" rows="2" placeholder="Paste load test summary, bottleneck fixed, or verification notes..."
+              class="w-full px-3 py-2 text-xs rounded-lg bg-white dark:bg-slate-950 border border-slate-300 dark:border-slate-700 focus:outline-none focus:border-indigo-500"></textarea>
+          </div>
+          <div class="flex justify-end">
+            <button onclick="saveTicketEvidence()" class="px-4 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold transition-colors">
+              <i class="fa-solid fa-floppy-disk mr-1.5"></i>Save Evidence Log
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- CREATE CUSTOM SMARTER TICKET MODAL                                    -->
+  <!-- ===================================================================== -->
+  <div id="create-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/75 backdrop-blur-sm p-4 overflow-y-auto">
+    <div class="bg-white dark:bg-jira-darkSurface w-full max-w-2xl rounded-2xl border border-slate-200 dark:border-slate-700 shadow-2xl overflow-hidden my-auto">
+      <div class="px-6 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
+        <h3 class="text-base font-bold">Create Custom SMARTER Engineering Ticket</h3>
+        <button onclick="closeCreateModal()" class="text-slate-400 hover:text-slate-600 dark:hover:text-white">
+          <i class="fa-solid fa-xmark text-lg"></i>
+        </button>
+      </div>
+      <form id="create-ticket-form" onsubmit="handleCreateTicket(event)" class="p-6 space-y-4 text-xs sm:text-sm">
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div>
+            <label class="block text-xs font-semibold mb-1">Ticket Key</label>
+            <input type="text" id="new-id" required placeholder="e.g., AI-409" class="w-full px-3 py-2 rounded-lg bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-700 font-mono" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold mb-1">Phase / Epic</label>
+            <select id="new-phase" class="w-full px-3 py-2 rounded-lg bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-700">
+              <option value="Phase 1">Phase 1: Cloud Core & Net</option>
+              <option value="Phase 2">Phase 2: Containers, K8s & IaC</option>
+              <option value="Phase 3">Phase 3: AI Engineering & Training</option>
+              <option value="Phase 4">Phase 4: MLOps, Inference & Scale</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold mb-1">Target Month (1–8)</label>
+            <input type="number" id="new-month" min="1" max="8" value="1" required class="w-full px-3 py-2 rounded-lg bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-700" />
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold mb-1">Milestone Title (Include Time-Bound Days)</label>
+          <input type="text" id="new-title" required placeholder="e.g., Implement eBPF Network Packet Tracing with Cilium in 4 Days" class="w-full px-3 py-2 rounded-lg bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-700" />
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div>
+            <label class="block text-xs font-semibold mb-1">Duration (Days)</label>
+            <input type="number" id="new-days" min="1" max="14" value="3" required class="w-full px-3 py-2 rounded-lg bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-700" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold mb-1">Story Points</label>
+            <input type="number" id="new-points" min="1" max="13" value="5" required class="w-full px-3 py-2 rounded-lg bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-700" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold mb-1">Priority</label>
+            <select id="new-priority" class="w-full px-3 py-2 rounded-lg bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-700">
+              <option value="Critical">Critical</option>
+              <option value="High">High</option>
+              <option value="Medium">Medium</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold mb-1">S — Specific Deliverable</label>
+            <textarea id="new-specific" rows="2" required placeholder="Exact infrastructure or ML system to build..." class="w-full px-3 py-2 rounded-lg bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-700"></textarea>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold mb-1">M — Measurable KPIs</label>
+            <textarea id="new-measurable" rows="2" required placeholder="Latency, throughput, test coverage targets..." class="w-full px-3 py-2 rounded-lg bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-700"></textarea>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold mb-1">E — Emotion / Confidence Anchor</label>
+            <input type="text" id="new-emotion" required placeholder="How mastering this transforms your engineering confidence..." class="w-full px-3 py-2 rounded-lg bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-700" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold mb-1">R — Reviewed (Verification Proof)</label>
+            <input type="text" id="new-reviewed" required placeholder="How you will prove it works..." class="w-full px-3 py-2 rounded-lg bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-700" />
+          </div>
+        </div>
+
+        <div class="flex justify-end gap-2 pt-3 border-t border-slate-200 dark:border-slate-800">
+          <button type="button" onclick="closeCreateModal()" class="px-4 py-2 rounded-lg border border-slate-300 dark:border-slate-700 text-xs font-semibold">Cancel</button>
+          <button type="submit" class="px-4 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold">Add to Sprint Backlog</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- CONFIRM RESET MODAL (No browser confirm() used)                       -->
+  <!-- ===================================================================== -->
+  <div id="reset-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/75 backdrop-blur-sm p-4">
+    <div class="bg-white dark:bg-jira-darkSurface w-full max-w-md rounded-2xl border border-slate-200 dark:border-slate-700 p-6 shadow-2xl">
+      <div class="flex items-center gap-3 text-rose-500 mb-3">
+        <i class="fa-solid fa-triangle-exclamation text-xl"></i>
+        <h3 class="text-base font-bold text-slate-900 dark:text-white">Reset Roadmap to Default?</h3>
+      </div>
+      <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+        This will restore all 28 default SMARTER Cloud &amp; AI milestones to their initial states and clear custom evidence logs stored in your browser.
+      </p>
+      <div class="flex justify-end gap-2 mt-6">
+        <button onclick="closeResetModal()" class="px-4 py-2 rounded-lg border border-slate-300 dark:border-slate-700 text-xs font-semibold">Cancel</button>
+        <button onclick="confirmResetBoard()" class="px-4 py-2 rounded-lg bg-rose-600 hover:bg-rose-500 text-white text-xs font-semibold">Yes, Reset Board</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST NOTIFICATION BANNER -->
+  <div id="toast-banner" class="fixed bottom-5 right-5 z-50 hidden items-center gap-2.5 px-4 py-3 rounded-xl bg-slate-900 dark:bg-indigo-600 text-white text-xs font-medium shadow-xl border border-white/10">
+    <i class="fa-solid fa-circle-check text-emerald-400 dark:text-white"></i>
+    <span id="toast-message">Saved successfully</span>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- APPLICATION DATA & INTERACTIVE ENGINE                                 -->
+  <!-- ===================================================================== -->
+  <script>
+    // =========================================================================
+    // 1. MASTER DATASET: 28 DATA-DRIVEN SMARTER MILESTONES (MONTHS 1 TO 8)
+    // =========================================================================
+    const DEFAULT_TICKETS = [
+      // ---------------------- MONTH 1: LINUX & CORE CLOUD ----------------------
+      {
+        id: "CLD-101",
+        phase: "Phase 1",
+        month: 1,
+        week: "Week 1",
+        days: 3,
+        points: 5,
+        priority: "Critical",
+        status: "In Progress",
+        title: "Linux Kernel Internals, Bash Automation & Systemd Hardening in 3 Days",
+        fact: "Over 96.3% of the world's top 1 million cloud servers and 100% of top 500 supercomputers run Linux. Senior cloud engineers diagnose 70%+ of production outages via procfs, cgroups, and systemd logs rather than cloud dashboards.",
+        smarter: {
+          specific: "Provision an Ubuntu 24.04 LTS VM, write an idempotent Bash provisioning & health-audit script, configure custom systemd services with CPU/Memory cgroup limits, and harden SSH + UFW firewall rules.",
+          measurable: "100% automated bootstrap in < 45 seconds; SSH root login disabled; custom systemd daemon auto-restarts within 2s of SIGKILL; ShellCheck passes with 0 warnings.",
+          achievable: "3 days × 3.5 hrs/day (10.5 hrs total): Day 1 process/memory/filesystem (`ps`, `vmstat`, `lsof`, `df`), Day 2 networking (`ss`, `ip`, `tcpdump`, DNS), Day 3 systemd + Bash hardening script.",
+          relevant: "Every container runtime (Docker/containerd) and GPU node driver (NVIDIA CUDA) sits directly on Linux namespaces, cgroups, and kernel modules.",
+          timeBound: "Completed within 72 hours (Month 1, Days 1–3).",
+          emotion: "Eliminates 'black-box server anxiety'—you feel calm and surgical SSH-ing into any broken production Linux box.",
+          reviewed: "Push bootstrap script + `systemd-analyze security` output (< 2.0 exposure score) to GitHub repo."
+        },
+        subtasks: [
+          { text: "Audit process memory, file descriptors (`ulimit`), and `ss -tulpn` sockets", done: true },
+          { text: "Create systemd unit with `MemoryMax=512M` and `Restart=always`", done: true },
+          { text: "Write idempotent Bash hardening script passing ShellCheck", done: false },
+          { text: "Verify firewall & SSH key-only auth via Nmap scan", done: false }
+        ],
+        evidence: { url: "", metric: "", notes: "" }
+      },
+      {
+        id: "CLD-102",
+        phase: "Phase 1",
+        month: 1,
+        week: "Week 1–2",
+        days: 4,
+        points: 5,
+        priority: "Critical",
+        status: "Ready",
+        title: "Multi-AZ Cloud VPC Architecture, CIDR Subnetting & BGP/NAT Routing in 4 Days",
+        fact: "Misconfigured VPC routing, asymmetric NAT gateways, and overly permissive Security Groups account for ~38% of cloud security breaches and unexpected cross-AZ data transfer bills.",
+        smarter: {
+          specific: "Architect a production 3-tier Multi-AZ VPC (Public ALB tier, Private App tier, Isolated Data/GPU tier) with calculated /20 and /24 CIDR blocks, custom route tables, NAT Gateways, and VPC Endpoints (S3/ECR).",
+          measurable: "0 private subnets with direct IGW routes; 100% S3/ECR traffic routed over private VPC Gateway/Interface Endpoints (reducing NAT data cost by > 60%).",
+          achievable: "4 days × 3.5 hrs/day: Day 1 CIDR math & subnet design, Day 2 IGW/NAT/Route Tables, Day 3 Security Groups vs NACLs, Day 4 VPC Flow Logs & reachability analyzer.",
+          relevant: "Enterprise AI clusters require strict isolation so training datasets and model weights never traverse the public internet.",
+          timeBound: "Completed in 4 days (Month 1, Days 4–7).",
+          emotion: "Total clarity when reading complex enterprise network topologies—no more guessing why packets drop.",
+          reviewed: "Export VPC Flow Logs showing private S3 access without NAT traversal + network topology diagram."
+        },
+        subtasks: [
+          { text: "Calculate non-overlapping /16 VPC and /24 AZ subnet CIDR blocks", done: false },
+          { text: "Configure Public, Private, and Isolated Route Tables", done: false },
+          { text: "Deploy S3 & ECR VPC Endpoints and verify private DNS resolution", done: false },
+          { text: "Validate zero public ingress on private tier using VPC Reachability Analyzer", done: false }
+        ],
+        evidence: { url: "", metric: "", notes: "" }
+      },
+      {
+        id: "CLD-103",
+        phase: "Phase 1",
+        month: 1,
+        week: "Week 2",
+        days: 3,
+        points: 5,
+        priority: "Critical",
+        status: "Ready",
+        title: "Zero-Trust Cloud IAM, OIDC Federation & KMS Envelope Encryption in 3 Days",
+        fact: "According to Gartner & Verizon DBIR, compromised static cloud access keys remain the #1 cloud attack vector. Enterprise teams ban long-lived IAM keys in favor of short-lived STS tokens and OIDC.",
+        smarter: {
+          specific: "Eliminate all static IAM user keys; configure IAM Roles with Permission Boundaries, KMS Customer Managed Keys (CMK) for S3/EBS encryption, and GitHub Actions OIDC federation.",
+          measurable: "0 static `AKIA...` access keys in account; IAM Access Analyzer reports 0 unintended external principals; all storage volumes encrypted with KMS CMK.",
+          achievable: "3 days × 3.5 hrs/day: Day 1 IAM policy evaluation logic & trust policies, Day 2 KMS envelope encryption, Day 3 GitHub OIDC role assumption.",
+          relevant: "Required for SOC2/HIPAA compliance in enterprise AI deployments where sensitive customer data is fine-tuned.",
+          timeBound: "Completed in 3 days (Month 1, Days 8–10).",
+          emotion: "Confidence to pass a Principal Security Engineer's IAM audit on the first try.",
+          reviewed: "Commit IAM JSON trust policies + AWS CloudTrail log proving temporary STS credential assumption."
+        },
+        subtasks: [
+          { text: "Write least-privilege IAM policy with `aws:PrincipalTag` condition keys", done: false },
+          { text: "Configure KMS CMK with automatic 90-day key rotation", done: false },
+          { text: "Set up OIDC Identity Provider for keyless CI/CD deployments", done: false }
+        ],
+        evidence: { url: "", metric: "", notes: "" }
+      },
+      {
+        id: "CLD-104",
+        phase: "Phase 1",
+        month: 1,
+        week: "Week 3–4",
+        days: 5,
+        points: 8,
+        priority: "High",
+        status: "Backlog",
+        title: "Highly Available Auto-Scaling Compute, ALB TLS Termination & Chaos Failover in 5 Days",
+        fact: "Production SLAs of 99.95% allow only 21.6 minutes of downtime per month—achievable only via stateless Multi-AZ Auto Scaling Groups and automated health-check self-healing.",
+        smarter: {
+          specific: "Deploy an Application Load Balancer with ACM TLS 1.3, target tracking Auto Scaling Group across 3 AZs, and run a load + AZ-failure chaos test.",
+          measurable: "Sustains 2,000 req/sec at p99 latency < 120ms; killing an entire AZ instance triggers replacement and healthy status within < 90 seconds with 0% 5xx errors.",
+          achievable: "5 days × 3.5 hrs/day: Day 1–2 ALB + TLS + ASG Launch Templates, Day 3 CloudWatch custom metrics, Day 4–5 k6/Locust load & chaos termination test.",
+          relevant: "Forms the resilient compute backbone used for stateless API gateways in front of AI inference clusters.",
+          timeBound: "Completed in 5 days (Month 1, Days 11–15).",
+          emotion: "Deep pride watching your architecture automatically heal itself while under heavy synthetic traffic.",
+          reviewed: "Upload k6 load-test report (0% error rate during instance termination) + CloudWatch ASG scaling graph."
+        },
+        subtasks: [
+          { text: "Configure ALB with HTTP->HTTPS redirect and TLS 1.3 security policy", done: false },
+          { text: "Create Launch Template with user-data health endpoint `/healthz`", done: false },
+          { text: "Run k6 load test at 2,000 RPS and terminate primary instance mid-test", done: false }
+        ],
+        evidence: { url: "", metric: "", notes: "" }
+      },
+
+      // ---------------------- MONTH 2: NETWORKING, STORAGE & CI/CD -------------
+      {
+        id: "CLD-105",
+        phase: "Phase 1",
+        month: 2,
+        week: "Week 5",
+        days: 4,
+        points: 5,
+        priority: "High",
+        status: "Backlog",
+        title: "Cloud Storage Engineering: S3 Lifecycle Tiers, Parquet Partitioning & EFS Throughput in 4 Days",
+        fact: "AI training pipelines frequently bottleneck on I/O starvation rather than GPU compute. Intelligent S3 prefix partitioning and NVMe/EFS caching can boost data-loader throughput by 4x–8x.",
+        smarter: {
+          specific: "Build a versioned, replicated S3 data lake bucket with Intelligent-Tiering lifecycle rules, Object Lock compliance, and benchmark throughput against high-IOPS EBS/EFS.",
+          measurable: "Achieve > 1.5 GB/s parallel S3 read throughput using multipart range requests; automated lifecycle transitions reduce cold storage cost by 65%.",
+          achievable: "4 days × 3.5 hrs/day: Day 1 S3 consistency/versioning/replication, Day 2 storage classes & cost modeling, Day 3–4 throughput benchmarking with `s5cmd`.",
+          relevant: "Every ML training job reads terabytes of sharded datasets and writes multi-gigabyte model checkpoints to object storage.",
+          timeBound: "Completed in 4 days (Month 2, Week 5).",
+          emotion: "Mastery over data gravity and cloud storage economics—thinking like an architect who watches both speed and cloud bills.",
+          reviewed: "Commit `s5cmd` benchmark logs + S3 lifecycle JSON policy to repository."
+        },
+        subtasks: [
+          { text: "Configure S3 Versioning, Cross-Region Replication, and Lifecycle rules", done: false },
+          { text: "Benchmark `aws s3 cp` vs `s5cmd` parallel transfer on 10GB dataset", done: false },
+          { text: "Document storage cost & IOPS trade-offs in architecture README", done: false }
+        ],
+        evidence: { url: "", metric: "", notes: "" }
+      },
+      {
+        id: "CLD-106",
+        phase: "Phase 1",
+        month: 2,
+        week: "Week 6",
+        days: 4,
+        points: 5,
+        priority: "High",
+        status: "Backlog",
+        title: "Production DNS (Route53), Global CDN Caching & WAF Rate-Limiting in 4 Days",
+        fact: "Unprotected public AI endpoints face automated prompt-scraping and token-exhaustion DDoS attacks within minutes of exposure; WAF rate-limiting + edge caching prevents runaway inference bills.",
+        smarter: {
+          specific: "Configure Route53 weighted/latency routing, CloudFront CDN with custom cache policies, and AWS WAFv2 rules blocking SQLi, bad bots, and > 100 req/min per IP.",
+          measurable: "Edge cache hit ratio > 85% for static assets; WAF blocks simulated flood attacks (> 100 RPM) with HTTP 429 within < 5 seconds.",
+          achievable: "4 days × 3.5 hrs/day: Day 1 DNS records/TTL/health checks, Day 2 CloudFront origin access control, Day 3–4 WAF rate rules & attack simulation.",
+          relevant: "Protects expensive GPU inference endpoints from abuse and lowers global API latency.",
+          timeBound: "Completed in 4 days (Month 2, Week 6).",
+          emotion: "Security-first mindset—knowing your public APIs can withstand real internet traffic spikes.",
+          reviewed: "Screenshot WAF sampled blocked requests + `dig` DNS failover resolution logs."
+        },
+        subtasks: [
+          { text: "Configure Route53 health-checked failover DNS records", done: false },
+          { text: "Deploy CloudFront with Origin Access Control (OAC) to private S3", done: false },
+          { text: "Attach WAFv2 rate-based rule and verify HTTP 429 throttling", done: false }
+        ],
+        evidence: { url: "", metric: "", notes: "" }
+      },
+      {
+        id: "CLD-107",
+        phase: "Phase 1",
+        month: 2,
+        week: "Week 7–8",
+        days: 5,
+        points: 8,
+        priority: "Critical",
+        status: "Backlog",
+        title: "Enterprise CI/CD Pipeline with Security Scanning (Trivy, Gitleaks) & Blue/Green Rollout in 5 Days",
+        fact: "DORA Elite performers deploy multiple times per day with a Change Failure Rate < 5% by automating static analysis, secret scanning, and canary/blue-green rollouts.",
+        smarter: {
+          specific: "Build a multi-stage GitHub Actions pipeline with Gitleaks secret detection, unit/integration tests, Trivy vulnerability gating, and automated Blue/Green deployment.",
+          measurable: "Pipeline completes in < 4 minutes; automatically blocks builds with any CRITICAL CVE or leaked API token; zero-downtime rollback executes in < 30 seconds.",
+          achievable: "5 days × 3.5 hrs/day: Day 1–2 CI linting/testing/Gitleaks, Day 3 Trivy SARIF security gate, Day 4–5 Blue/Green deployment + automated rollback trigger.",
+          relevant: "Identical CI/CD gates are used to build and promote ML training containers and inference microservices.",
+          timeBound: "Completed in 5 days (Month 2, Weeks 7–8).",
+          emotion: "Exhilaration of pushing a git commit and watching automated security gates and zero-downtime deployment execute hands-free.",
+          reviewed: "Link to passing & intentionally failed (CVE-blocked) GitHub Actions workflow runs."
+        },
+        subtasks: [
+          { text: "Add Gitleaks pre-build secret scanner to GitHub Actions", done: false },
+          { text: "Configure Trivy scanner failing pipeline on `CRITICAL` vulnerabilities", done: false },
+          { text: "Demonstrate automated rollback when post-deploy health check fails", done: false }
+        ],
+        evidence: { url: "", metric: "", notes: "" }
+      },
+
+      // ---------------------- MONTH 3: TERRAFORM IAC & CONTAINERS --------------
+      {
+        id: "INF-201",
+        phase: "Phase 2",
+        month: 3,
+        week: "Week 9",
+        days: 5,
+        points: 8,
+        priority: "Critical",
+        status: "Backlog",
+        title: "Modular Terraform IaC, Remote State Locking & Drift Detection in 5 Days",
+        fact: "84% of enterprise cloud teams standardize on Terraform/OpenTofu for multi-cloud provisioning. Manual console edits ('ClickOps') are considered a severe engineering anti-pattern.",
+        smarter: {
+          specific: "Refactor your entire Multi-AZ VPC, IAM, and ALB stack into reusable, versioned Terraform modules with S3 remote state, DynamoDB state locking, `tflint`, and `checkov` policy-as-code.",
+          measurable: "`terraform plan` shows 'No changes' (100% idempotent) post-apply; `checkov` compliance score > 95%; full environment spins up from scratch in < 6 minutes.",
+          achievable: "5 days × 3.5 hrs/day: Day 1 remote backend & workspaces, Day 2 reusable VPC/compute modules, Day 3 `for_each`/dynamic blocks, Day 4–5 `checkov` & drift test.",
+          relevant: "You will provision GPU Kubernetes clusters, model registries, and vector databases exclusively via Terraform.",
+          timeBound: "Completed in 5 days (Month 3, Week 9).",
+          emotion: "Superpower feeling—spinning up and tearing down an entire enterprise cloud datacenter with two CLI commands.",
+          reviewed: "GitHub repo with modular Terraform code, `checkov` pass report, and `terraform apply` execution log."
+        },
+        subtasks: [
+          { text: "Bootstrap encrypted S3 backend + DynamoDB state lock table", done: false },
+          { text: "Author parameterized `vpc`, `security`, and `compute` modules", done: false },
+          { text: "Run `checkov -d .` and resolve all high/critical IaC misconfigurations", done: false },
+          { text: "Verify `terraform destroy` and clean `terraform apply` from zero", done: false }
+        ],
+        evidence: { url: "", metric: "", notes: "" }
+      },
+      {
+        id: "INF-202",
+        phase: "Phase 2",
+        month: 3,
+        week: "Week 10",
+        days: 4,
+        points: 5,
+        priority: "Critical",
+        status: "Backlog",
+        title: "Production Multi-Stage Docker, Distroless Images & NVIDIA CUDA Containerization in 4 Days",
+        fact: "Bloated 4GB+ Docker images slow Kubernetes pod cold-starts by up to 3–5 minutes during autoscaling events. Multi-stage builds + distroless bases shrink images by 75%–90%.",
+        smarter: {
+          specific: "Build multi-stage Dockerfiles for a Python FastAPI service and a PyTorch GPU inference container using non-root users, BuildKit layer caching, and distroless/slim runtimes.",
+          measurable: "API image size < 110 MB; container runs as non-root UID 10001; `nvidia-smi` executes inside GPU container via NVIDIA Container Toolkit; 0 high CVEs.",
+          achievable: "4 days × 3.5 hrs/day: Day 1 layer caching & multi-stage builds, Day 2 non-root security & distroless, Day 3–4 NVIDIA CUDA runtime containers & ECR push.",
+          relevant: "Every ML training job and inference server runs inside OCI containers scheduled across GPU nodes.",
+          timeBound: "Completed in 4 days (Month 3, Week 10).",
+          emotion: "Precision engineering pride—clean, minimal, fast-booting containers instead of messy local environments.",
+          reviewed: "Push Dockerfiles + `docker images` size comparison table + Trivy scan output."
+        },
+        subtasks: [
+          { text: "Create multi-stage Dockerfile reducing Python API image below 110MB", done: false },
+          { text: "Enforce non-root user execution and read-only root filesystem", done: false },
+          { text: "Build CUDA-enabled PyTorch container and verify GPU device passthrough", done: false }
+        ],
+        evidence: { url: "", metric: "", notes: "" }
+      },
+      {
+        id: "INF-203",
+        phase: "Phase 2",
+        month: 3,
+        week: "Week 11–12",
+        days: 5,
+        points: 8,
+        priority: "High",
+        status: "Backlog",
+        title: "Kubernetes Core Architecture: Pods, Deployments, NetworkPolicies & RBAC in 5 Days",
+        fact: "Over 92% of organizations running AI in production rely on Kubernetes (CNCF Survey) to orchestrate heterogeneous CPU/GPU workloads and unify networking.",
+        smarter: {
+          specific: "Deploy a multi-node Kubernetes cluster; configure Deployments with readiness/liveness/startup probes, ResourceQuotas, RBAC least-privilege roles, and default-deny Calico/Cilium NetworkPolicies.",
+          measurable: "Pod disruption budget preserves 100% availability during node drain; NetworkPolicy blocks unauthorized cross-namespace pod traffic in `curl` verification test.",
+          achievable: "5 days × 3.5 hrs/day: Day 1–2 K8s control plane & workloads, Day 3 probes/requests/limits/PDBs, Day 4–5 RBAC & zero-trust NetworkPolicies.",
+          relevant: "Foundational fluency required before deploying EKS GPU node groups and KServe inference workloads.",
+          timeBound: "Completed in 5 days (Month 3, Weeks 11–12).",
+          emotion: "Confidence navigating `kubectl` debugging (`describe`, `logs`, `exec`, `events`) without panic.",
+          reviewed: "Commit Kubernetes YAML manifests + test output proving NetworkPolicy isolation."
+        },
+        subtasks: [
+          { text: "Configure `startupProbe`, `readinessProbe`, and `livenessProbe` on API pods", done: false },
+          { text: "Implement PodDisruptionBudget (`minAvailable: 2`) and test `kubectl drain`", done: false },
+          { text: "Enforce namespace default-deny NetworkPolicy and verify packet drop", done: false }
+        ],
+        evidence: { url: "", metric: "", notes: "" }
+      },
+
+      // ---------------------- MONTH 4: PRODUCTION KUBERNETES (EKS) & GITOPS ------
+      {
+        id: "INF-204",
+        phase: "Phase 2",
+        month: 4,
+        week: "Week 13",
+        days: 5,
+        points: 8,
+        priority: "Critical",
+        status: "Backlog",
+        title: "Production AWS EKS Cluster via Terraform with IRSA & Karpenter Autoscaling in 5 Days",
+        fact: "Karpenter provisions right-sized EC2/GPU nodes in ~35–45 seconds compared to 3–5 minutes for legacy Cluster Autoscaler, cutting Kubernetes compute spend by up to 45% via Spot consolidation.",
+        smarter: {
+          specific: "Provision an EKS 1.31+ cluster via Terraform with OIDC/IRSA (IAM Roles for Service Accounts), AWS Load Balancer Controller, EBS CSI driver, and Karpenter NodePools.",
+          measurable: "Pending pod spike triggers Karpenter node provisioning in < 60 seconds; idle nodes consolidate automatically within 60 seconds; 0 node-level IAM over-permissions.",
+          achievable: "5 days × 3.5 hrs/day: Day 1–2 EKS Terraform module, Day 3 IRSA & CSI drivers, Day 4–5 Karpenter NodePool + Spot fallback benchmark.",
+          relevant: "This exact EKS + Karpenter architecture hosts enterprise GPU node pools for LLM training and inference.",
+          timeBound: "Completed in 5 days (Month 4, Week 13).",
+          emotion: "Feeling like a true Cloud Platform Architect—managing elastic compute clusters that scale dynamically on demand.",
+          reviewed: "Terraform EKS module + Karpenter controller logs showing rapid node scale-up and consolidation."
+        },
+        subtasks: [
+          { text: "Provision EKS control plane & managed system node group via Terraform", done: false },
+          { text: "Configure IRSA for AWS Load Balancer Controller and EBS CSI Driver", done: false },
+          { text: "Deploy Karpenter NodePool and benchmark scale-up latency under pod surge", done: false }
+        ],
+        evidence: { url: "", metric: "", notes: "" }
+      },
+      {
+        id: "INF-205",
+        phase: "Phase 2",
+        month: 4,
+        week: "Week 14",
+        days: 4,
+        points: 5,
+        priority: "High",
+        status: "Backlog",
+        title: "GitOps Continuous Delivery with ArgoCD, Helm Charts & Sealed Secrets in 4 Days",
+        fact: "Pull-based GitOps (ArgoCD) eliminates granting external CI runners cluster-admin credentials and guarantees continuous self-healing against configuration drift.",
+        smarter: {
+          specific: "Package your microservices into parameterized Helm charts, install ArgoCD on EKS using App-of-Apps pattern, and manage credentials via External Secrets Operator (AWS Secrets Manager).",
+          measurable: "Manual `kubectl delete deployment` is automatically reconciled by ArgoCD in < 15 seconds; 0 plaintext secrets stored in Git.",
+          achievable: "4 days × 3.5 hrs/day: Day 1 Helm templating & values, Day 2 ArgoCD sync waves & health checks, Day 3–4 External Secrets Operator integration.",
+          relevant: "Standardizes multi-environment promotion (dev → staging → prod) for both backend services and ML inference deployments.",
+          timeBound: "Completed in 4 days (Month 4, Week 14).",
+          emotion: "Peace of mind knowing Git is the single source of truth for your entire production cluster.",
+          reviewed: "GitOps repo structure + ArgoCD synced application screenshot & self-heal test log."
+        },
+        subtasks: [
+          { text: "Create reusable Helm chart with `helm lint` and `--dry-run` validation", done: false },
+          { text: "Configure ArgoCD Application with `automated.prune` and `selfHeal: true`", done: false },
+          { text: "Sync database/API secrets from AWS Secrets Manager via ExternalSecrets", done: false }
+        ],
+        evidence: { url: "", metric: "", notes: "" }
+      },
+      {
+        id: "INF-206",
+        phase: "Phase 2",
+        month: 4,
+        week: "Week 15–16",
+        days: 5,
+        points: 8,
+        priority: "Critical",
+        status: "Backlog",
+        title: "Full-Stack Observability: Prometheus, Grafana, OpenTelemetry & Alertmanager in 5 Days",
+        fact: "You cannot scale or debug distributed AI pipelines blind. OpenTelemetry + Prometheus RED (Rate, Errors, Duration) metrics cut Mean Time to Resolution (MTTR) by 60%+.",
+        smarter: {
+          specific: "Deploy kube-prometheus-stack, instrument FastAPI with OpenTelemetry distributed tracing, build custom Grafana RED dashboards, and configure PagerDuty/Slack Alertmanager rules.",
+          measurable: "100% of API requests emit distributed trace IDs and p50/p95/p99 latency histograms; synthetic error-rate spike (> 2%) fires Slack alert within 60 seconds.",
+          achievable: "5 days × 3.5 hrs/day: Day 1–2 Prometheus/Grafana stack, Day 3 OpenTelemetry SDK instrumentation, Day 4–5 Alertmanager runbooks & chaos alert test.",
+          relevant: "Directly extends in Month 7 to NVIDIA DCGM GPU metrics (SM utilization, VRAM pressure, KV-cache usage).",
+          timeBound: "Completed in 5 days (Month 4, Weeks 15–16).",
+          emotion: "Total X-ray vision into distributed microservices—spotting latency bottlenecks in seconds.",
+          reviewed: "Export Grafana dashboard JSON + OpenTelemetry trace waterfall screenshot + fired alert proof."
+        },
+        subtasks: [
+          { text: "Deploy kube-prometheus-stack and configure ServiceMonitors", done: false },
+          { text: "Instrument FastAPI service with OpenTelemetry traces & Prometheus metrics", done: false },
+          { text: "Configure PrometheusRule firing alert when 5xx error rate exceeds 2%", done: false }
+        ],
+        evidence: { url: "", metric: "", notes: "" }
+      },
+
+      // ---------------------- MONTH 5: AI ENGINEERING & MODEL TRAINING ---------
+      {
+        id: "AI-301",
+        phase: "Phase 3",
+        month: 5,
+        week: "Week 17",
+        days: 5,
+        points: 8,
+        priority: "Critical",
+        status: "Backlog",
+        title: "PyTorch Internals, GPU Memory Profiling & Mixed-Precision Training Pipeline in 5 Days",
+        fact: "Switching from FP32 to BF16 mixed precision with `torch.compile()` and pinned-memory DataLoaders accelerates model training throughput by 2.2x–3.5x while halving VRAM consumption.",
+        smarter: {
+          specific: "Build a clean, modular PyTorch training engine (no notebook spaghetti) supporting BF16 Automatic Mixed Precision (AMP), gradient accumulation, deterministic seeding, and PyTorch Profiler trace analysis.",
+          measurable: "GPU utilization > 85% during training loop (eliminating CPU DataLoader starvation); BF16 training achieves >= 2.0x samples/sec speedup over FP32 baseline with identical validation loss.",
+          achievable: "5 days × 3.5 hrs/day: Day 1–2 tensors/autograd/DataLoader optimization, Day 3 AMP & gradient clipping, Day 4–5 PyTorch Profiler bottleneck elimination.",
+          relevant: "Understanding VRAM math (weights + gradients + Adam optimizer states + activations) is what separates AI engineers from script runners.",
+          timeBound: "Completed in 5 days (Month 5, Week 17).",
+          emotion: "Breakthrough moment—understanding exact GPU memory math and watching GPU utilization peg near 90%.",
+          reviewed: "GitHub repo with modular PyTorch trainer + FP32 vs BF16 throughput & VRAM benchmark table."
+        },
+        subtasks: [
+          { text: "Implement deterministic PyTorch training script with `num_workers` & `pin_memory`", done: false },
+          { text: "Enable `torch.amp.autocast(dtype=torch.bfloat16)` and gradient accumulation", done: false },
+          { text: "Capture PyTorch Profiler trace and verify zero DataLoader I/O bottleneck", done: false }
+        ],
+        evidence: { url: "", metric: "", notes: "" }
+      },
+      {
+        id: "AI-302",
+        phase: "Phase 3",
+        month: 5,
+        week: "Week 18",
+        days: 4,
+        points: 5,
+        priority: "High",
+        status: "Backlog",
+        title: "Scalable ML Data Engineering: Parquet Sharding, DVC Versioning & Feature Pipelines in 4 Days",
+        fact: "80% of ML production failures stem from training-serving skew and silent data corruption rather than model architecture bugs.",
+        smarter: {
+          specific: "Build a reproducible ETL & tokenization pipeline converting raw domain text/tabular datasets into sharded Apache Parquet files stored on S3, tracked with DVC (Data Version Control) and validated with Pandera/Great Expectations.",
+          measurable: "100% dataset schema validation pass rate; reproducible dataset checkout via `dvc pull` tied to Git commit SHA; tokenization processes > 50,000 rows/sec.",
+          achievable: "4 days × 3.5 hrs/day: Day 1 Parquet/Arrow streaming ETL, Day 2 Pandera schema & drift checks, Day 3–4 DVC S3 remote versioning.",
+          relevant: "Guarantees auditability and reproducibility when retraining models on updated enterprise datasets.",
+          timeBound: "Completed in 4 days (Month 5, Week 18).",
+          emotion: "Engineering rigor—never losing track of which dataset version produced which model checkpoint.",
+          reviewed: "Commit `.dvc` pointer files, data validation schema, and ETL throughput log."
+        },
+        subtasks: [
+          { text: "Build streaming ETL script outputting compressed Parquet shards to S3", done: false },
+          { text: "Add automated null/schema/distribution checks failing pipeline on anomalies", done: false },
+          { text: "Version dataset with DVC and verify clean `dvc pull` on fresh machine", done: false }
+        ],
+        evidence: { url: "", metric: "", notes: "" }
+      },
+      {
+        id: "AI-303",
+        phase: "Phase 3",
+        month: 5,
+        week: "Week 19–20",
+        days: 5,
+        points: 8,
+        priority: "Critical",
+        status: "Backlog",
+        title: "Experiment Tracking, Hyperparameter Optimization & Model Registry (MLflow / W&B) in 5 Days",
+        fact: "Without centralized lineage tracking, teams waste weeks repeating failed hyperparameter runs and cannot audit which artifacts are approved for production deployment.",
+        smarter: {
+          specific: "Deploy a containerized MLflow Tracking Server backed by PostgreSQL + S3 artifact store; run automated Bayesian hyperparameter sweeps (Optuna) and promote the winning model to `Production` stage.",
+          measurable: ">= 15 logged experiment runs comparing learning rate, batch size, and weight decay; top model beats baseline F1/perplexity by >= 8% and registers with full signature schema.",
+          achievable: "5 days × 3.5 hrs/day: Day 1–2 MLflow server on Docker/Cloud, Day 3 Optuna sweep integration, Day 4–5 Model Registry stage promotion & signature validation.",
+          relevant: "Provides the governance bridge between experimental model training and automated CD inference deployment.",
+          timeBound: "Completed in 5 days (Month 5, Weeks 19–20).",
+          emotion: "Feeling like a disciplined R&D engineer—every hypothesis backed by tracked curves and reproducible metrics.",
+          reviewed: "Screenshot of MLflow parallel-coordinates hyperparameter chart + registered Model Registry artifact."
+        },
+        subtasks: [
+          { text: "Deploy MLflow Tracking Server with Postgres backend and S3 artifact root", done: false },
+          { text: "Execute 15-trial Optuna sweep logging metrics, params, and confusion matrices", done: false },
+          { text: "Register winning model with input/output schema and promote to Production alias", done: false }
+        ],
+        evidence: { url: "", metric: "", notes: "" }
+      },
+
+      // ---------------------- MONTH 6: DISTRIBUTED TRAINING & LLM FINE-TUNING --
+      {
+        id: "AI-304",
+        phase: "Phase 3",
+        month: 6,
+        week: "Week 21",
+        days: 6,
+        points: 13,
+        priority: "Critical",
+        status: "Backlog",
+        title: "Distributed Multi-GPU Training with PyTorch DDP & DeepSpeed ZeRO in 6 Days",
+        fact: "Modern foundation models exceed single-GPU VRAM limits. Mastering Distributed Data Parallel (DDP) and DeepSpeed ZeRO-2/ZeRO-3 sharding is a mandatory differentiator for senior AI infrastructure roles.",
+        smarter: {
+          specific: "Provision a multi-GPU cloud instance (e.g., 2x–4x L4/A10G/A100 Spot GPUs) via Terraform, adapt your trainer to `torchrun` DDP and DeepSpeed ZeRO-2, and benchmark scaling efficiency.",
+          measurable: "Achieve >= 1.82x training throughput scaling on 2 GPUs (> 90% scaling efficiency); verify NCCL ring-allreduce bandwidth and fault-tolerant S3 checkpoint resume.",
+          achievable: "6 days × 3.5 hrs/day: Day 1–2 multi-GPU spot provisioning & NCCL tests, Day 3–4 PyTorch DDP + DistributedSampler, Day 5–6 DeepSpeed ZeRO-2 & checkpoint recovery.",
+          relevant: "Directly applicable to large-scale enterprise pretraining and domain adaptation clusters.",
+          timeBound: "Completed in 6 days (Month 6, Week 21).",
+          emotion: "Massive confidence leap—orchestrating synchronized multi-GPU compute across high-speed interconnects.",
+          reviewed: "Commit `torchrun` + DeepSpeed config files + 1-GPU vs Multi-GPU scaling benchmark logs."
+        },
+        subtasks: [
+          { text: "Provision multi-GPU Spot instance and verify `nccl-tests` bus bandwidth", done: false },
+          { text: "Refactor training loop for `DistributedDataParallel` and rank-0 checkpointing", done: false },
+          { text: "Configure DeepSpeed ZeRO-2 offloading and measure peak VRAM reduction", done: false }
+        ],
+        evidence: { url: "", metric: "", notes: "" }
+      },
+      {
+        id: "AI-305",
+        phase: "Phase 3",
+        month: 6,
+        week: "Week 22–23",
+        days: 6,
+        points: 13,
+        priority: "Critical",
+        status: "Backlog",
+        title: "Domain-Specific LLM Fine-Tuning with QLoRA (4-bit NF4), PEFT & Adapter Merging in 6 Days",
+        fact: "QLoRA enables fine-tuning 7B–8B parameter LLMs on a single 24GB GPU (A10G/L4) with < 1% trainable parameters while matching full 16-bit fine-tuning task accuracy.",
+        smarter: {
+          specific: "Fine-tune an open-weights 7B/8B LLM (e.g., Llama-3.1-8B or Qwen-2.5-7B) on a curated domain instruction dataset using Hugging Face TRL `SFTTrainer`, 4-bit BitsAndBytes NF4, LoRA rank=16, and merge adapter weights into Safetensors.",
+          measurable: "Training loss converges smoothly; domain evaluation accuracy improves by >= 20% over base zero-shot model; merged Safetensors model passes deterministic prompt sanity tests.",
+          achievable: "6 days × 3.5 hrs/day: Day 1–2 instruction dataset formatting & chat templates, Day 3–4 QLoRA training run on cloud GPU, Day 5–6 adapter merging & Hugging Face Hub/S3 push.",
+          relevant: "Core enterprise AI workflow for building specialized code, legal, medical, or customer-support models.",
+          timeBound: "Completed in 6 days (Month 6, Weeks 22–23).",
+          emotion: "Turning a general-purpose foundation model into your own specialized, domain-expert AI system.",
+          reviewed: "Publish training loss curve, LoRA hyperparameters, and before/after domain benchmark comparison."
+        },
+        subtasks: [
+          { text: "Curate & validate train/eval instruction dataset in ChatML/Llama format", done: false },
+          { text: "Run QLoRA (`r=16, lora_alpha=32, nf4`) training with W&B/MLflow logging", done: false },
+          { text: "Merge LoRA adapters into base FP16/BF16 Safetensors weights for serving", done: false }
+        ],
+        evidence: { url: "", metric: "", notes: "" }
+      },
+      {
+        id: "AI-306",
+        phase: "Phase 3",
+        month: 6,
+        week: "Week 24",
+        days: 4,
+        points: 5,
+        priority: "High",
+        status: "Backlog",
+        title: "Automated LLM Evaluation Harness, Regression Gates & Hallucination Guardrails in 4 Days",
+        fact: "Vibe-checking 5 prompts is the #1 reason AI deployments fail in production. Automated LLM-as-a-Judge + deterministic evals catch regressions before traffic sees them.",
+        smarter: {
+          specific: "Build an automated evaluation pipeline (using `lm-evaluation-harness` + Ragas/DeepEval) testing domain accuracy, JSON schema adherence, faithfulness, and prompt-injection resilience as a CI gate.",
+          measurable: "100% JSON schema compliance across 200 test cases; faithfulness score >= 0.88; CI pipeline blocks model promotion if regression exceeds 2%.",
+          achievable: "4 days × 3.5 hrs/day: Day 1–2 golden test set construction, Day 3 deterministic + LLM-judge metrics, Day 4 CI evaluation gate integration.",
+          relevant: "Provides the quantitative quality gate required before deploying fine-tuned models to production.",
+          timeBound: "Completed in 4 days (Month 6, Week 24).",
+          emotion: "Unshakeable trust in your model releases—replacing guesswork with statistical proof.",
+          reviewed: "Commit golden evaluation dataset + CI eval score report JSON."
+        },
+        subtasks: [
+          { text: "Create 200-sample golden evaluation dataset covering edge cases", done: false },
+          { text: "Implement automated accuracy, schema validity, and toxicity checks", done: false },
+          { text: "Wire eval script into CI/CD to gate model promotion", done: false }
+        ],
+        evidence: { url: "", metric: "", notes: "" }
+      },
+
+      // ---------------------- MONTH 7: HIGH-THROUGHPUT INFERENCE & QUANTIZATION -
+      {
+        id: "OPS-401",
+        phase: "Phase 4",
+        month: 7,
+        week: "Week 25",
+        days: 5,
+        points: 8,
+        priority: "Critical",
+        status: "Backlog",
+        title: "Model Quantization (AWQ / GPTQ / FP8) & KV-Cache Memory Optimization in 5 Days",
+        fact: "INT4 AWQ or FP8 quantization reduces LLM memory footprint by 2x–3.5x and boosts memory-bandwidth-bound token generation speed by up to 2.5x with < 1% perplexity degradation.",
+        smarter: {
+          specific: "Quantize your fine-tuned 8B model to INT4-AWQ and FP8, benchmarking VRAM footprint, perplexity retention, and maximum concurrent KV-cache sequence capacity against the BF16 baseline.",
+          measurable: "Model VRAM drops from ~16 GB (BF16) to <= 5.8 GB (AWQ); evaluation accuracy remains within 98.5% of BF16 baseline; max concurrent sequences increases by >= 2.5x.",
+          achievable: "5 days × 3.5 hrs/day: Day 1–2 AutoAWQ calibration & quantization, Day 3 FP8 comparison, Day 4–5 accuracy vs VRAM vs throughput Pareto analysis.",
+          relevant: "Allows serving 8B–70B models on cost-effective GPUs (L4/A10G) instead of scarce, expensive H100s.",
+          timeBound: "Completed in 5 days (Month 7, Week 25).",
+          emotion: "Hardware-sympathy mastery—squeezing every drop of FLOPs and memory bandwidth out of silicon.",
+          reviewed: "Publish BF16 vs FP8 vs AWQ benchmark matrix (VRAM, accuracy, tokens/sec)."
+        },
+        subtasks: [
+          { text: "Quantize fine-tuned model using AutoAWQ with domain calibration set", done: false },
+          { text: "Verify < 1.5% accuracy delta on golden evaluation suite", done: false },
+          { text: "Measure peak VRAM usage and max KV-cache token capacity", done: false }
+        ],
+        evidence: { url: "", metric: "", notes: "" }
+      },
+      {
+        id: "OPS-402",
+        phase: "Phase 4",
+        month: 7,
+        week: "Week 26–27",
+        days: 6,
+        points: 13,
+        priority: "Critical",
+        status: "Backlog",
+        title: "High-Throughput LLM Serving with vLLM (PagedAttention) & Continuous Batching in 6 Days",
+        fact: "Naive HuggingFace `.generate()` FastAPI servers suffer from severe KV-cache fragmentation and batch blocking. vLLM's PagedAttention delivers up to 14x–24x higher throughput under concurrent load.",
+        smarter: {
+          specific: "Deploy your quantized model on vLLM with OpenAI-compatible streaming SSE API, PagedAttention, prefix caching, and benchmark against a naive FastAPI baseline using `genai-perf` / Locust.",
+          measurable: "At 50 concurrent users: Time-To-First-Token (TTFT) p95 < 250ms, Inter-Token Latency (ITL) p95 < 35ms, and aggregate throughput > 1,800 output tokens/sec.",
+          achievable: "6 days × 3.5 hrs/day: Day 1–2 vLLM engine tuning (`gpu-memory-utilization`, `max-model-len`), Day 3 prefix caching & structured JSON decoding, Day 4–6 concurrent load benchmarking.",
+          relevant: "vLLM is the industry-standard inference engine powering production LLM APIs at scale.",
+          timeBound: "Completed in 6 days (Month 7, Weeks 26–27).",
+          emotion: "Thrill of watching streaming tokens fly across 50 simultaneous sessions with sub-250ms first-token latency.",
+          reviewed: "Commit vLLM deployment config + `genai-perf` concurrency benchmark report (TTFT, ITL, tokens/s)."
+        },
+        subtasks: [
+          { text: "Configure vLLM server with PagedAttention and Automatic Prefix Caching", done: false },
+          { text: "Test OpenAI-compatible streaming SSE endpoint and guided JSON schema output", done: false },
+          { text: "Benchmark 1, 10, 25, and 50 concurrent streams comparing naive vs vLLM", done: false }
+        ],
+        evidence: { url: "", metric: "", notes: "" }
+      },
+      {
+        id: "OPS-403",
+        phase: "Phase 4",
+        month: 7,
+        week: "Week 28",
+        days: 4,
+        points: 8,
+        priority: "High",
+        status: "Backlog",
+        title: "Production Hybrid RAG Pipeline with Vector DB (Qdrant/pgvector) & Semantic Caching in 4 Days",
+        fact: "Enterprise AI systems combine fine-tuned models with Hybrid Search (Dense Embeddings + BM25 Sparse + Cross-Encoder Reranking) and semantic caching to ground responses in real-time private data.",
+        smarter: {
+          specific: "Deploy Qdrant (or pgvector) on Kubernetes, build a hybrid dense+sparse retrieval + reranker pipeline with Redis semantic caching, and integrate with your vLLM endpoint.",
+          measurable: "Retrieval Recall@5 >= 0.90; Redis semantic cache serves repeated/paraphrased queries in < 25ms (bypassing GPU inference entirely); end-to-end RAG p95 < 1.2s.",
+          achievable: "4 days × 3.5 hrs/day: Day 1–2 chunking & hybrid vector indexing, Day 3 cross-encoder reranking, Day 4 Redis semantic cache & latency profiling.",
+          relevant: "Complete production retrieval + generation architecture demanded in enterprise AI platforms.",
+          timeBound: "Completed in 4 days (Month 7, Week 28).",
+          emotion: "Seeing all pieces click together—fast vector retrieval, semantic caching, and low-latency LLM generation.",
+          reviewed: "GitHub repo + Recall@5 benchmark + Redis cache hit latency proof."
+        },
+        subtasks: [
+          { text: "Deploy Qdrant vector database with persistent EBS volume on EKS", done: false },
+          { text: "Implement hybrid search + reranker pipeline achieving >= 0.90 Recall@5", done: false },
+          { text: "Add Redis semantic cache (cosine similarity > 0.92) cutting repeat query latency < 25ms", done: false }
+        ],
+        evidence: { url: "", metric: "", notes: "" }
+      },
+
+      // ---------------------- MONTH 8: GPU AUTOSCALING, LLMOps & CAPSTONE ------
+      {
+        id: "OPS-404",
+        phase: "Phase 4",
+        month: 8,
+        week: "Week 29",
+        days: 5,
+        points: 8,
+        priority: "Critical",
+        status: "Backlog",
+        title: "Kubernetes GPU Operator, MIG Partitioning & KEDA Queue-Based Autoscaling in 5 Days",
+        fact: "CPU/memory HPA fails for AI workloads because GPU VRAM stays allocated even when idle. Event-driven autoscaling (KEDA) on vLLM `num_requests_waiting` + Spot fallback slashes GPU cloud costs by 50%–70%.",
+        smarter: {
+          specific: "Install NVIDIA GPU Operator on EKS, configure Karpenter GPU NodePools (On-Demand + Spot), and deploy KEDA ScaledObjects scaling vLLM replicas based on Prometheus pending-request queue depth.",
+          measurable: "Spike in concurrent requests scales vLLM replicas from 1 to 3 automatically; zero traffic scales non-critical dev endpoints to 0 replicas within 5 minutes, saving 100% idle GPU spend.",
+          achievable: "5 days × 3.5 hrs/day: Day 1–2 NVIDIA GPU Operator & device plugin, Day 3 Karpenter GPU NodePool, Day 4–5 KEDA Prometheus scaler + spike/drain test.",
+          relevant: "The pinnacle of Cloud + AI infrastructure engineering: elastic, cost-aware GPU orchestration.",
+          timeBound: "Completed in 5 days (Month 8, Week 29).",
+          emotion: "True Principal-level empowerment—watching Kubernetes dynamically spin up GPU nodes under load and scale them down when idle.",
+          reviewed: "Commit KEDA ScaledObject + Karpenter GPU YAML + Grafana replica/queue scaling timeline."
+        },
+        subtasks: [
+          { text: "Deploy NVIDIA GPU Operator and verify `nvidia.com/gpu` allocatable resources", done: false },
+          { text: "Configure Karpenter GPU NodePool with Spot interruption handling", done: false },
+          { text: "Create KEDA ScaledObject triggered by vLLM `num_requests_waiting > 4`", done: false }
+        ],
+        evidence: { url: "", metric: "", notes: "" }
+      },
+      {
+        id: "OPS-405",
+        phase: "Phase 4",
+        month: 8,
+        week: "Week 30",
+        days: 4,
+        points: 8,
+        priority: "High",
+        status: "Backlog",
+        title: "LLMOps Observability: NVIDIA DCGM GPU Telemetry, Token Cost Tracking & Drift Alerts in 4 Days",
+        fact: "Running GPUs without DCGM telemetry risks silent thermal throttling, ECC memory errors, and unmonitored token-cost explosions.",
+        smarter: {
+          specific: "Deploy NVIDIA DCGM Exporter into Prometheus, build an executive Grafana GPU & LLMOps dashboard tracking SM utilization, VRAM saturation, TTFT, tokens/sec, and $/1M tokens, plus Langfuse/OpenLLMetry tracing.",
+          measurable: "100% visibility into per-request prompt/completion token counts, latency breakdown (retrieval vs prefill vs decode), and automated alert if GPU temp > 82°C or TTFT p95 > 400ms.",
+          achievable: "4 days × 3.5 hrs/day: Day 1–2 DCGM Exporter & Grafana GPU dashboard, Day 3 OpenLLMetry/Langfuse token tracing, Day 4 SLO alert validation.",
+          relevant: "Gives FinOps and SRE teams real-time control over AI unit economics and reliability.",
+          timeBound: "Completed in 4 days (Month 8, Week 30).",
+          emotion: "Complete operational command—knowing the exact cost per thousand tokens and hardware health at every second.",
+          reviewed: "Export Grafana DCGM + LLMOps dashboard JSON + screenshot of live token & GPU metrics."
+        },
+        subtasks: [
+          { text: "Deploy NVIDIA DCGM Exporter and scrape GPU SM/VRAM/Temp metrics", done: false },
+          { text: "Instrument inference gateway for per-request token usage & cost estimation", done: false },
+          { text: "Configure SLO alert when TTFT p95 exceeds 400ms for 3 minutes", done: false }
+        ],
+        evidence: { url: "", metric: "", notes: "" }
+      },
+      {
+        id: "OPS-406",
+        phase: "Phase 4",
+        month: 8,
+        week: "Week 31–32",
+        days: 7,
+        points: 13,
+        priority: "Critical",
+        status: "Backlog",
+        title: "End-to-End Production Capstone: Multi-Tenant AI Platform, Chaos Drill & Architecture Defense in 7 Days",
+        fact: "Hiring panels for Senior/Staff Cloud & AI Engineers evaluate end-to-end system ownership: infrastructure-as-code, automated training/eval, scalable inference, observability, and incident response.",
+        smarter: {
+          specific: "Integrate all 8 months of work into one unified, single-command deployable platform: Terraform EKS + ArgoCD GitOps + Automated QLoRA/Eval pipeline + Quantized vLLM + Hybrid RAG + KEDA GPU Autoscaling + Full DCGM/OTel Observability, verified via a live chaos & load test.",
+          measurable: "Full platform provisions via Terraform + ArgoCD; sustains 100 concurrent users at p99 < 1.5s; survives simulated pod kill and Spot node reclamation with 0 dropped requests; published public architecture whitepaper.",
+          achievable: "7 days × 4 hrs/day: Day 1–3 end-to-end repo consolidation & Terraform/ArgoCD integration, Day 4–5 load & chaos game-day, Day 6–7 architecture diagram, cost model & technical blog post.",
+          relevant: "Serves as your flagship portfolio centerpiece proving you operate as a Production Cloud & AI Engineer.",
+          timeBound: "Completed in 7 days (Month 8, Weeks 31–32 — July 2027).",
+          emotion: "Unstoppable professional pride—you didn't just 'learn cloud and AI'; you architected, trained, deployed, benchmarked, and scaled an enterprise AI platform from bare Linux to elastic GPUs.",
+          reviewed: "Public GitHub flagship repository, recorded 5-minute architecture & live load-test demo, and FinOps cost-per-token report."
+        },
+        subtasks: [
+          { text: "Consolidate Terraform, Helm/ArgoCD, Training, and vLLM repos with clean docs", done: false },
+          { text: "Execute 100-user Locust/genai-perf load test + Spot GPU node termination drill", done: false },
+          { text: "Publish detailed system architecture diagram, FinOps analysis, and demo walkthrough", done: false }
+        ],
+        evidence: { url: "", metric: "", notes: "" }
+      }
+    ];
+
+    const WEEKLY_AUDIT_ITEMS = [
+      { id: "aud-1", text: "Every ticket moved to 'Done' has a verifiable GitHub commit, config file, or CLI benchmark output logged." },
+      { id: "aud-2", text: "Zero hardcoded secrets or manual 'ClickOps' cloud resources left untracked in Terraform state." },
+      { id: "aud-3", text: "Cloud billing & GPU Spot instances checked/terminated so daily spend stays within budget." },
+      { id: "aud-4", text: "Measured quantitative KPIs (latency, throughput, VRAM, or test coverage) recorded in Evidence Log." },
+      { id: "aud-5", text: "Next week's 1–2 SMARTER tickets moved to 'Ready for Sprint' with clear daily 3.5-hour blocks." },
+      { id: "aud-6", text: "Wrote a 5-bullet engineering takeaway note explaining *why* a bottleneck occurred and how it was solved." }
+    ];
+
+    // =========================================================================
+    // 2. STATE MANAGEMENT (LOCALSTORAGE PERSISTENCE)
+    // =========================================================================
+    const STORAGE_KEY = "cloud_ai_smarter_jira_v1";
+    const AUDIT_STORAGE_KEY = "cloud_ai_weekly_audit_v1";
+    const THEME_STORAGE_KEY = "cloud_ai_theme_v1";
+
+    let tickets = [];
+    let activeModalTicketId = null;
+    let draggedTicketId = null;
+
+    function loadState() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved) {
+          tickets = JSON.parse(saved);
+        } else {
+          tickets = JSON.parse(JSON.stringify(DEFAULT_TICKETS));
+          saveState();
+        }
+      } catch (e) {
+        tickets = JSON.parse(JSON.stringify(DEFAULT_TICKETS));
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(tickets));
+      } catch (e) {
+        console.warn("LocalStorage save failed", e);
+      }
+      updateGlobalStats();
+    }
+
+    // =========================================================================
+    // 3. MULTI-PAGE NAVIGATION ROUTER
+    // =========================================================================
+    function navigateTo(pageId) {
+      const validPages = ["board", "roadmap", "telemetry", "review"];
+      if (!validPages.includes(pageId)) pageId = "board";
+
+      // Update URL hash without scrolling jump
+      history.replaceState(null, "", "#" + pageId);
+
+      // Toggle sections
+      document.querySelectorAll(".page-section").forEach(sec => sec.classList.add("hidden"));
+      document.getElementById("page-" + pageId).classList.remove("hidden");
+
+      // Update active tab styling
+      document.querySelectorAll(".nav-tab").forEach(tab => {
+        tab.classList.remove("bg-white", "dark:bg-slate-800", "text-indigo-600", "dark:text-indigo-400", "shadow-sm");
+        tab.classList.add("text-slate-600", "dark:text-slate-400", "hover:text-slate-900", "dark:hover:text-white");
+      });
+      const activeTab = document.getElementById("nav-" + pageId);
+      if (activeTab) {
+        activeTab.classList.remove("text-slate-600", "dark:text-slate-400", "hover:text-slate-900", "dark:hover:text-white");
+        activeTab.classList.add("bg-white", "dark:bg-slate-800", "text-indigo-600", "dark:text-indigo-400", "shadow-sm");
+      }
+
+      // Trigger view-specific renders
+      if (pageId === "board") renderBoard();
+      if (pageId === "roadmap") renderRoadmap();
+      if (pageId === "telemetry") renderTelemetry();
+      if (pageId === "review") renderWeeklyAudit();
+    }
+
+    // =========================================================================
+    // 4. KANBAN BOARD RENDERING & DRAG-AND-DROP
+    // =========================================================================
+    function getPhaseBadgeStyle(phase) {
+      switch (phase) {
+        case "Phase 1": return "bg-blue-500/10 text-blue-600 dark:text-blue-400 border-blue-500/20";
+        case "Phase 2": return "bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 border-indigo-500/20";
+        case "Phase 3": return "bg-purple-500/10 text-purple-600 dark:text-purple-400 border-purple-500/20";
+        case "Phase 4": return "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/20";
+        default: return "bg-slate-500/10 text-slate-500 border-slate-500/20";
+      }
+    }
+
+    function getPriorityIcon(priority) {
+      if (priority === "Critical") return '<span title="Critical Priority" class="text-rose-500"><i class="fa-solid fa-angles-up"></i></span>';
+      if (priority === "High") return '<span title="High Priority" class="text-amber-500"><i class="fa-solid fa-angle-up"></i></span>';
+      return '<span title="Medium Priority" class="text-blue-400"><i class="fa-solid fa-equals"></i></span>';
+    }
+
+    function renderBoard() {
+      const searchVal = (document.getElementById("filter-search")?.value || "").toLowerCase().trim();
+      const phaseVal = document.getElementById("filter-phase")?.value || "ALL";
+      const monthVal = document.getElementById("filter-month")?.value || "ALL";
+      const priorityVal = document.getElementById("filter-priority")?.value || "ALL";
+
+      const statuses = ["Backlog", "Ready", "In Progress", "In Review", "Done"];
+
+      statuses.forEach(status => {
+        const colEl = document.getElementById("col-" + status);
+        const countEl = document.getElementById("count-" + status);
+        if (!colEl) return;
+
+        const filtered = tickets.filter(t => {
+          if (t.status !== status) return false;
+          if (phaseVal !== "ALL" && t.phase !== phaseVal) return false;
+          if (monthVal !== "ALL" && String(t.month) !== monthVal) return false;
+          if (priorityVal !== "ALL" && t.priority !== priorityVal) return false;
+          if (searchVal) {
+            const hay = `${t.id} ${t.title} ${t.smarter.specific} ${t.smarter.measurable} ${t.phase}`.toLowerCase();
+            if (!hay.includes(searchVal)) return false;
+          }
+          return true;
+        });
+
+        countEl.textContent = filtered.length;
+
+        if (filtered.length === 0) {
+          colEl.innerHTML = `
+            <div class="border border-dashed border-slate-300 dark:border-slate-700/80 rounded-xl p-6 text-center text-xs text-slate-400 dark:text-slate-500">
+              Drop ticket here or adjust filters
+            </div>
+          `;
+          return;
+        }
+
+        colEl.innerHTML = filtered.map(t => {
+          const completedSubs = (t.subtasks || []).filter(s => s.done).length;
+          const totalSubs = (t.subtasks || []).length;
+          const hasEvidence = Boolean(t.evidence?.url || t.evidence?.metric || t.evidence?.notes);
+
+          return `
+            <article draggable="true"
+              ondragstart="handleDragStart(event, '${t.id}')"
+              ondragend="handleDragEnd(event)"
+              onclick="openTicketModal('${t.id}')"
+              class="kanban-card cursor-pointer bg-white dark:bg-jira-darkCard rounded-xl p-3.5 border border-slate-200 dark:border-slate-700/80 hover:border-indigo-500/70 shadow-sm space-y-2.5">
+              
+              <!-- Top Row: Phase Badge & Time Box -->
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-[11px] font-semibold px-2 py-0.5 rounded border ${getPhaseBadgeStyle(t.phase)}">
+                  ${t.phase} • M${t.month}
+                </span>
+                <span class="font-mono text-[11px] font-semibold px-2 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300">
+                  <i class="fa-regular fa-clock mr-1 text-indigo-400"></i>${t.days}d
+                </span>
+              </div>
+
+              <!-- Ticket Summary Title -->
+              <h3 class="text-xs sm:text-[13px] font-semibold leading-snug text-slate-800 dark:text-slate-100 line-clamp-3">
+                ${escapeHtml(t.title)}
+              </h3>
+
+              <!-- Measurable KPI Mini-Preview -->
+              <p class="text-[11px] text-slate-500 dark:text-slate-400 line-clamp-2 bg-slate-50 dark:bg-slate-900/60 p-2 rounded-lg border border-slate-100 dark:border-slate-800">
+                <strong class="text-indigo-500 font-mono">KPI:</strong> ${escapeHtml(t.smarter.measurable)}
+              </p>
+
+              <!-- Footer Row: Ticket Key, Subtasks, Evidence Indicator, Story Points -->
+              <div class="flex items-center justify-between pt-1 text-[11px] text-slate-500 dark:text-slate-400">
+                <div class="flex items-center gap-2">
+                  ${getPriorityIcon(t.priority)}
+                  <span class="font-mono font-bold text-slate-600 dark:text-slate-300">${t.id}</span>
+                  ${hasEvidence ? '<span title="Evidence Logged" class="text-emerald-500"><i class="fa-solid fa-file-circle-check"></i></span>' : ''}
+                </div>
+
+                <div class="flex items-center gap-2">
+                  ${totalSubs > 0 ? `
+                    <span class="font-mono ${completedSubs === totalSubs ? 'text-emerald-500 font-semibold' : ''}">
+                      <i class="fa-regular fa-square-check mr-0.5"></i>${completedSubs}/${totalSubs}
+                    </span>
+                  ` : ''}
+                  <span title="Story Points" class="font-mono font-semibold px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300">
+                    ${t.points}p
+                  </span>
+                </div>
+              </div>
+            </article>
+          `;
+        }).join("");
+      });
+    }
+
+    function handleDragStart(e, ticketId) {
+      draggedTicketId = ticketId;
+      e.currentTarget.classList.add("dragging");
+      e.dataTransfer.effectAllowed = "move";
+    }
+
+    function handleDragEnd(e) {
+      e.currentTarget.classList.remove("dragging");
+      document.querySelectorAll(".kanban-column").forEach(col => col.classList.remove("drag-over"));
+    }
+
+    function handleDragOver(e) {
+      e.preventDefault();
+      e.currentTarget.classList.add("drag-over");
+    }
+
+    function handleDragLeave(e) {
+      e.currentTarget.classList.remove("drag-over");
+    }
+
+    function handleDrop(e, newStatus) {
+      e.preventDefault();
+      e.currentTarget.classList.remove("drag-over");
+      if (!draggedTicketId) return;
+
+      const idx = tickets.findIndex(t => t.id === draggedTicketId);
+      if (idx !== -1 && tickets[idx].status !== newStatus) {
+        tickets[idx].status = newStatus;
+        saveState();
+        renderBoard();
+        showToast(`Moved ${draggedTicketId} → ${newStatus}`);
+      }
+      draggedTicketId = null;
+    }
+
+    function clearFilters() {
+      document.getElementById("filter-search").value = "";
+      document.getElementById("filter-phase").value = "ALL";
+      document.getElementById("filter-month").value = "ALL";
+      document.getElementById("filter-priority").value = "ALL";
+      renderBoard();
+    }
+
+    // =========================================================================
+    // 5. PAGE 2: 8-MONTH SMARTER MASTER ROADMAP RENDERER
+    // =========================================================================
+    const MONTH_META = {
+      1: { name: "Month 1 — Dec 2026", subtitle: "Linux Kernel Internals, Multi-AZ VPC Networking, Zero-Trust IAM & Resilient Compute" },
+      2: { name: "Month 2 — Jan 2027", subtitle: "High-Throughput Cloud Storage, Global DNS/WAF Edge Security & Security-Gated CI/CD" },
+      3: { name: "Month 3 — Feb 2027", subtitle: "Modular Terraform IaC, Distroless/CUDA Containers & Core Kubernetes Hardening" },
+      4: { name: "Month 4 — Mar 2027", subtitle: "Production AWS EKS, Karpenter Elastic Compute, ArgoCD GitOps & OpenTelemetry Stack" },
+      5: { name: "Month 5 — Apr 2027", subtitle: "PyTorch GPU Memory Optimization, Versioned Parquet Pipelines & MLflow Registry" },
+      6: { name: "Month 6 — May 2027", subtitle: "Multi-GPU Distributed DDP/DeepSpeed, Domain QLoRA Fine-Tuning & Automated Eval Gates" },
+      7: { name: "Month 7 — Jun 2027", subtitle: "AWQ/FP8 Quantization, vLLM PagedAttention High-Throughput Serving & Hybrid RAG" },
+      8: { name: "Month 8 — Jul 2027", subtitle: "KEDA GPU Queue Autoscaling, NVIDIA DCGM FinOps Telemetry & Flagship Chaos Capstone" }
+    };
+
+    function renderRoadmap() {
+      const container = document.getElementById("roadmap-container");
+      if (!container) return;
+
+      let html = "";
+      for (let m = 1; m <= 8; m++) {
+        const monthTickets = tickets.filter(t => t.month === m);
+        const doneCount = monthTickets.filter(t => t.status === "Done").length;
+        const totalDays = monthTickets.reduce((acc, t) => acc + t.days, 0);
+
+        html += `
+          <div class="relative pl-6 border-l-2 border-indigo-500/40 space-y-4">
+            <div class="absolute -left-[9px] top-1 w-4 h-4 rounded-full bg-indigo-600 ring-4 ring-white dark:ring-jira-darkSurface"></div>
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h3 class="text-base sm:text-lg font-bold text-slate-900 dark:text-white">${MONTH_META[m].name}</h3>
+                <p class="text-xs text-slate-500 dark:text-slate-400">${MONTH_META[m].subtitle}</p>
+              </div>
+              <div class="flex items-center gap-2 text-xs font-mono">
+                <span class="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800">${totalDays} Sprint Days</span>
+                <span class="px-2.5 py-1 rounded-lg bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 font-semibold">${doneCount}/${monthTickets.length} Done</span>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3.5">
+              ${monthTickets.map(t => `
+                <div onclick="openTicketModal('${t.id}')" class="cursor-pointer p-4 rounded-xl bg-slate-50 dark:bg-slate-900/70 border border-slate-200 dark:border-slate-800 hover:border-indigo-500 transition-all flex flex-col justify-between gap-3">
+                  <div>
+                    <div class="flex items-center justify-between gap-2 mb-2">
+                      <span class="font-mono text-xs font-bold text-indigo-600 dark:text-indigo-400">${t.id} • ${t.week}</span>
+                      <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full ${
+                        t.status === 'Done' ? 'bg-emerald-500/15 text-emerald-500' :
+                        t.status === 'In Progress' ? 'bg-amber-500/15 text-amber-500' :
+                        'bg-slate-200 dark:bg-slate-800 text-slate-600 dark:text-slate-300'
+                      }">${t.status}</span>
+                    </div>
+                    <h4 class="text-sm font-bold leading-snug">${escapeHtml(t.title)}</h4>
+                    <p class="text-xs text-slate-600 dark:text-slate-400 mt-2 line-clamp-2">
+                      <strong>Specific:</strong> ${escapeHtml(t.smarter.specific)}
+                    </p>
+                  </div>
+                  <div class="pt-2 border-t border-slate-200/70 dark:border-slate-800 flex items-center justify-between text-[11px] font-mono text-slate-500">
+                    <span><i class="fa-regular fa-clock mr-1 text-indigo-400"></i>Time-bound: ${t.days} Days</span>
+                    <span class="text-indigo-600 dark:text-indigo-400 font-semibold">Inspect SMARTER →</span>
+                  </div>
+                </div>
+              `).join("")}
+            </div>
+          </div>
+        `;
+      }
+      container.innerHTML = html;
+    }
+
+    // =========================================================================
+    // 6. PAGE 3: EVIDENCE & DATA-DRIVEN TELEMETRY RENDERER
+    // =========================================================================
+    function renderTelemetry() {
+      const totalTickets = tickets.length;
+      const doneTickets = tickets.filter(t => t.status === "Done");
+      const totalPoints = tickets.reduce((s, t) => s + t.points, 0);
+      const burnedPoints = doneTickets.reduce((s, t) => s + t.points, 0);
+      const loggedDays = doneTickets.reduce((s, t) => s + t.days, 0);
+      const ticketsWithEvidence = tickets.filter(t => t.evidence && (t.evidence.url || t.evidence.metric || t.evidence.notes));
+
+      const pct = totalTickets ? Math.round((doneTickets.length / totalTickets) * 100) : 0;
+
+      document.getElementById("tel-done-val").textContent = `${doneTickets.length} / ${totalTickets}`;
+      document.getElementById("tel-done-sub").textContent = `${pct}% of 8-month syllabus verified`;
+      document.getElementById("tel-points-val").textContent = `${burnedPoints} pts`;
+      document.getElementById("tel-points-sub").textContent = `Out of ${totalPoints} total engineering points`;
+      document.getElementById("tel-evidence-val").textContent = `${ticketsWithEvidence.length}`;
+      document.getElementById("tel-hours-val").textContent = `${Math.round(loggedDays * 3.5)} hrs`;
+
+      // Phase breakdown bars
+      const phases = [
+        { key: "Phase 1", label: "Phase 1: Cloud Core, Linux & Net (M1–2)", color: "bg-blue-500" },
+        { key: "Phase 2", label: "Phase 2: Containers, K8s & IaC (M3–4)", color: "bg-indigo-500" },
+        { key: "Phase 3", label: "Phase 3: AI Engineering & Training (M5–6)", color: "bg-purple-500" },
+        { key: "Phase 4", label: "Phase 4: MLOps, Inference & Scale (M7–8)", color: "bg-emerald-500" }
+      ];
+
+      document.getElementById("phase-bars-container").innerHTML = phases.map(p => {
+        const pTickets = tickets.filter(t => t.phase === p.key);
+        const pDone = pTickets.filter(t => t.status === "Done").length;
+        const pPct = pTickets.length ? Math.round((pDone / pTickets.length) * 100) : 0;
+        return `
+          <div>
+            <div class="flex justify-between text-xs mb-1">
+              <span class="font-medium">${p.label}</span>
+              <span class="font-mono font-semibold">${pDone}/${pTickets.length} (${pPct}%)</span>
+            </div>
+            <div class="w-full h-2.5 bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden">
+              <div class="h-full ${p.color} transition-all duration-500" style="width: ${pPct}%"></div>
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      // Evidence Vault List
+      const vaultEl = document.getElementById("evidence-vault-list");
+      if (ticketsWithEvidence.length === 0) {
+        vaultEl.innerHTML = `
+          <div class="p-8 text-center border border-dashed border-slate-300 dark:border-slate-700 rounded-xl space-y-2">
+            <i class="fa-solid fa-folder-open text-2xl text-slate-400"></i>
+            <p class="text-sm font-semibold">No Empirical Artifacts Logged Yet</p>
+            <p class="text-xs text-slate-500 dark:text-slate-400 max-w-md mx-auto">
+              Open any Jira ticket on the Kanban board and log your GitHub repo link, benchmark metrics (latency, throughput, VRAM), or Terraform verification outputs to build your verifiable engineering portfolio.
+            </p>
+          </div>
+        `;
+      } else {
+        vaultEl.innerHTML = ticketsWithEvidence.map(t => `
+          <div onclick="openTicketModal('${t.id}')" class="cursor-pointer p-4 rounded-xl bg-slate-50 dark:bg-slate-900/70 border border-slate-200 dark:border-slate-800 hover:border-indigo-500 transition-colors space-y-1.5">
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-2">
+                <span class="font-mono text-xs font-bold px-2 py-0.5 rounded bg-indigo-500/10 text-indigo-500">${t.id}</span>
+                <span class="text-xs font-bold">${escapeHtml(t.title)}</span>
+              </div>
+              <span class="text-[11px] font-mono px-2 py-0.5 rounded bg-emerald-500/10 text-emerald-500">${t.status}</span>
+            </div>
+            ${t.evidence.metric ? `<p class="text-xs font-mono text-emerald-600 dark:text-emerald-400"><strong>Measured KPI:</strong> ${escapeHtml(t.evidence.metric)}</p>` : ''}
+            ${t.evidence.url ? `<p class="text-xs font-mono text-blue-500 truncate"><i class="fa-brands fa-github mr-1"></i>${escapeHtml(t.evidence.url)}</p>` : ''}
+            ${t.evidence.notes ? `<p class="text-xs text-slate-600 dark:text-slate-400">${escapeHtml(t.evidence.notes)}</p>` : ''}
+          </div>
+        `).join("");
+      }
+    }
+
+    // =========================================================================
+    // 7. PAGE 4: WEEKLY AUDIT CHECKLIST
+    // =========================================================================
+    function renderWeeklyAudit() {
+      let savedAudit = {};
+      try {
+        savedAudit = JSON.parse(localStorage.getItem(AUDIT_STORAGE_KEY) || "{}");
+      } catch (e) {}
+
+      const listEl = document.getElementById("weekly-audit-list");
+      let checkedCount = 0;
+
+      listEl.innerHTML = WEEKLY_AUDIT_ITEMS.map(item => {
+        const isChecked = Boolean(savedAudit[item.id]);
+        if (isChecked) checkedCount++;
+        return `
+          <label class="flex items-start gap-3 p-3 rounded-xl bg-slate-50 dark:bg-slate-900/70 border border-slate-200 dark:border-slate-800 cursor-pointer hover:border-indigo-500/50 transition-colors">
+            <input type="checkbox" ${isChecked ? "checked" : ""} onchange="toggleAuditItem('${item.id}')" class="mt-0.5 rounded text-indigo-600 focus:ring-indigo-500" />
+            <span class="text-xs leading-relaxed ${isChecked ? 'line-through text-slate-400' : 'text-slate-700 dark:text-slate-200'}">${item.text}</span>
+          </label>
+        `;
+      }).join("");
+
+      document.getElementById("audit-score-badge").textContent = `${checkedCount}/${WEEKLY_AUDIT_ITEMS.length} Checked`;
+    }
+
+    function toggleAuditItem(id) {
+      let savedAudit = {};
+      try {
+        savedAudit = JSON.parse(localStorage.getItem(AUDIT_STORAGE_KEY) || "{}");
+      } catch (e) {}
+      savedAudit[id] = !savedAudit[id];
+      localStorage.setItem(AUDIT_STORAGE_KEY, JSON.stringify(savedAudit));
+      renderWeeklyAudit();
+    }
+
+    function resetWeeklyAudit() {
+      localStorage.removeItem(AUDIT_STORAGE_KEY);
+      renderWeeklyAudit();
+      showToast("Weekly sprint audit cleared");
+    }
+
+    // =========================================================================
+    // 8. TICKET DETAIL MODAL (SMARTER + SUBTASKS + EVIDENCE)
+    // =========================================================================
+    function openTicketModal(ticketId) {
+      const ticket = tickets.find(t => t.id === ticketId);
+      if (!ticket) return;
+      activeModalTicketId = ticketId;
+
+      document.getElementById("modal-ticket-id").textContent = ticket.id;
+      document.getElementById("modal-ticket-phase").textContent = ticket.phase;
+      document.getElementById("modal-ticket-timeline").textContent = `Month ${ticket.month} • ${ticket.week} • ${ticket.days} Days`;
+      document.getElementById("modal-ticket-title").textContent = ticket.title;
+      document.getElementById("modal-days-badge").textContent = `${ticket.days} Days (${(ticket.days * 3.5).toFixed(1)} hrs)`;
+      document.getElementById("modal-points-badge").textContent = `${ticket.points} Story Points`;
+      document.getElementById("modal-priority-badge").textContent = ticket.priority;
+      document.getElementById("modal-status-select").value = ticket.status;
+      document.getElementById("modal-fact-text").textContent = ticket.fact || "Production benchmark standard verified against CNCF & enterprise cloud SLA criteria.";
+
+      // Populate SMARTER 7-pillar cards
+      const smarterCards = [
+        { letter: "S", title: "Specific (Exact Deliverable)", text: ticket.smarter.specific, color: "text-blue-500 bg-blue-500/10" },
+        { letter: "M", title: "Measurable (Quantitative KPIs)", text: ticket.smarter.measurable, color: "text-indigo-500 bg-indigo-500/10" },
+        { letter: "A", title: "Achievable (Daily Scope)", text: ticket.smarter.achievable, color: "text-cyan-500 bg-cyan-500/10" },
+        { letter: "R", title: "Relevant (Production Value)", text: ticket.smarter.relevant, color: "text-emerald-500 bg-emerald-500/10" },
+        { letter: "T", title: "Time-bound (Strict Box)", text: ticket.smarter.timeBound, color: "text-amber-500 bg-amber-500/10" },
+        { letter: "E", title: "Emotion (Confidence Anchor)", text: ticket.smarter.emotion, color: "text-rose-500 bg-rose-500/10" },
+        { letter: "R", title: "Reviewed (Empirical Proof Gate)", text: ticket.smarter.reviewed, color: "text-purple-500 bg-purple-500/10", span: "md:col-span-2" }
+      ];
+
+      document.getElementById("modal-smarter-grid").innerHTML = smarterCards.map(c => `
+        <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-900/70 border border-slate-200 dark:border-slate-800 ${c.span || ''}">
+          <div class="flex items-center gap-2 mb-1.5">
+            <span class="w-6 h-6 rounded-md font-mono text-xs font-bold flex items-center justify-center ${c.color}">${c.letter}</span>
+            <span class="text-xs font-bold text-slate-800 dark:text-slate-100">${c.title}</span>
+          </div>
+          <p class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">${escapeHtml(c.text)}</p>
+        </div>
+      `).join("");
+
+      renderModalSubtasks(ticket);
+
+      // Evidence fields
+      document.getElementById("modal-evidence-url").value = ticket.evidence?.url || "";
+      document.getElementById("modal-evidence-metric").value = ticket.evidence?.metric || "";
+      document.getElementById("modal-evidence-notes").value = ticket.evidence?.notes || "";
+
+      const modal = document.getElementById("ticket-modal");
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+    }
+
+    function renderModalSubtasks(ticket) {
+      const subs = ticket.subtasks || [];
+      const doneCount = subs.filter(s => s.done).length;
+      document.getElementById("modal-subtask-progress").textContent = `${doneCount}/${subs.length} Completed`;
+
+      document.getElementById("modal-subtasks-list").innerHTML = subs.map((s, idx) => `
+        <label class="flex items-start gap-2.5 p-2 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800/60 cursor-pointer transition-colors">
+          <input type="checkbox" ${s.done ? "checked" : ""} onchange="toggleTicketSubtask(${idx})" class="mt-0.5 rounded text-indigo-600 focus:ring-indigo-500" />
+          <span class="text-xs ${s.done ? 'line-through text-slate-400' : 'text-slate-700 dark:text-slate-200'}">${escapeHtml(s.text)}</span>
+        </label>
+      `).join("");
+    }
+
+    function toggleTicketSubtask(subIdx) {
+      const ticket = tickets.find(t => t.id === activeModalTicketId);
+      if (!ticket || !ticket.subtasks[subIdx]) return;
+      ticket.subtasks[subIdx].done = !ticket.subtasks[subIdx].done;
+      saveState();
+      renderModalSubtasks(ticket);
+      renderBoard();
+    }
+
+    function updateTicketStatusFromModal() {
+      const ticket = tickets.find(t => t.id === activeModalTicketId);
+      if (!ticket) return;
+      ticket.status = document.getElementById("modal-status-select").value;
+      saveState();
+      renderBoard();
+      renderRoadmap();
+      showToast(`${ticket.id} status updated to ${ticket.status}`);
+    }
+
+    function saveTicketEvidence() {
+      const ticket = tickets.find(t => t.id === activeModalTicketId);
+      if (!ticket) return;
+      ticket.evidence = {
+        url: document.getElementById("modal-evidence-url").value.trim(),
+        metric: document.getElementById("modal-evidence-metric").value.trim(),
+        notes: document.getElementById("modal-evidence-notes").value.trim()
+      };
+      saveState();
+      renderBoard();
+      renderTelemetry();
+      showToast(`Evidence artifact saved for ${ticket.id}`);
+    }
+
+    function closeTicketModal() {
+      const modal = document.getElementById("ticket-modal");
+      modal.classList.add("hidden");
+      modal.classList.remove("flex");
+      activeModalTicketId = null;
+    }
+
+    // =========================================================================
+    // 9. CREATE CUSTOM TICKET & RESET MODALS
+    // =========================================================================
+    function openCreateModal() {
+      const modal = document.getElementById("create-modal");
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+    }
+
+    function closeCreateModal() {
+      const modal = document.getElementById("create-modal");
+      modal.classList.add("hidden");
+      modal.classList.remove("flex");
+    }
+
+    function handleCreateTicket(e) {
+      e.preventDefault();
+      const id = document.getElementById("new-id").value.trim().toUpperCase();
+      const month = parseInt(document.getElementById("new-month").value, 10) || 1;
+      const days = parseInt(document.getElementById("new-days").value, 10) || 3;
+      const points = parseInt(document.getElementById("new-points").value, 10) || 5;
+
+      const newTicket = {
+        id,
+        phase: document.getElementById("new-phase").value,
+        month,
+        week: `Week ${(month - 1) * 4 + 1}`,
+        days,
+        points,
+        priority: document.getElementById("new-priority").value,
+        status: "Ready",
+        title: document.getElementById("new-title").value.trim(),
+        fact: "Custom production engineering milestone added to accelerate specialized Cloud & AI mastery.",
+        smarter: {
+          specific: document.getElementById("new-specific").value.trim(),
+          measurable: document.getElementById("new-measurable").value.trim(),
+          achievable: `${days} days × 3.5 hrs/day focused execution.`,
+          relevant: "Directly strengthens production Cloud & AI engineering portfolio.",
+          timeBound: `Completed within ${days} days (Month ${month}).`,
+          emotion: document.getElementById("new-emotion").value.trim(),
+          reviewed: document.getElementById("new-reviewed").value.trim()
+        },
+        subtasks: [
+          { text: "Implement core deliverable with automated tests", done: false },
+          { text: "Capture quantitative benchmark & commit evidence", done: false }
+        ],
+        evidence: { url: "", metric: "", notes: "" }
+      };
+
+      tickets.unshift(newTicket);
+      saveState();
+      closeCreateModal();
+      document.getElementById("create-ticket-form").reset();
+      navigateTo("board");
+      showToast(`Created SMARTER ticket ${id}`);
+    }
+
+    function openResetModal() {
+      document.getElementById("reset-modal").classList.remove("hidden");
+      document.getElementById("reset-modal").classList.add("flex");
+    }
+
+    function closeResetModal() {
+      document.getElementById("reset-modal").classList.add("hidden");
+      document.getElementById("reset-modal").classList.remove("flex");
+    }
+
+    function confirmResetBoard() {
+      tickets = JSON.parse(JSON.stringify(DEFAULT_TICKETS));
+      localStorage.removeItem(AUDIT_STORAGE_KEY);
+      saveState();
+      closeResetModal();
+      renderBoard();
+      renderRoadmap();
+      renderTelemetry();
+      renderWeeklyAudit();
+      showToast("Board & SMARTER roadmap restored to default");
+    }
+
+    // =========================================================================
+    // 10. GLOBAL TELEMETRY RIBBON, THEME & UTILITIES
+    // =========================================================================
+    function updateGlobalStats() {
+      const total = tickets.length;
+      const done = tickets.filter(t => t.status === "Done").length;
+      const wip = tickets.filter(t => t.status === "In Progress" || t.status === "In Review").length;
+      const totalDays = tickets.reduce((s, t) => s + t.days, 0);
+      const doneDays = tickets.filter(t => t.status === "Done").reduce((s, t) => s + t.days, 0);
+      const pct = total ? Math.round((done / total) * 100) : 0;
+
+      document.getElementById("global-progress-bar").style.width = `${pct}%`;
+      document.getElementById("global-progress-text").textContent = `${pct}%`;
+      document.getElementById("stat-done-count").textContent = `${done}/${total}`;
+      document.getElementById("stat-wip-count").textContent = `${wip}`;
+      document.getElementById("stat-days-count").textContent = `${doneDays} / ${totalDays} Days`;
+    }
+
+    function toggleTheme() {
+      const html = document.documentElement;
+      const isDark = html.classList.toggle("dark");
+      localStorage.setItem(THEME_STORAGE_KEY, isDark ? "dark" : "light");
+      document.getElementById("theme-icon").className = isDark ? "fa-solid fa-sun text-sm" : "fa-solid fa-moon text-sm";
+    }
+
+    function initTheme() {
+      const savedTheme = localStorage.getItem(THEME_STORAGE_KEY) || "dark";
+      if (savedTheme === "dark") {
+        document.documentElement.classList.add("dark");
+        document.getElementById("theme-icon").className = "fa-solid fa-sun text-sm";
+      } else {
+        document.documentElement.classList.remove("dark");
+        document.getElementById("theme-icon").className = "fa-solid fa-moon text-sm";
+      }
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const banner = document.getElementById("toast-banner");
+      document.getElementById("toast-message").textContent = msg;
+      banner.classList.remove("hidden");
+      banner.classList.add("flex");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        banner.classList.add("hidden");
+        banner.classList.remove("flex");
+      }, 2800);
+    }
+
+    function escapeHtml(str) {
+      if (!str) return "";
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    // Close modals on Escape key
+    window.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") {
+        closeTicketModal();
+        closeCreateModal();
+        closeResetModal();
+      }
+    });
+
+    // Initialize Application
+    window.addEventListener("DOMContentLoaded", () => {
+      initTheme();
+      loadState();
+      updateGlobalStats();
+      const initialPage = (window.location.hash || "#board").replace("#", "");
+      navigateTo(initialPage);
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,2847 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SMARTER Goal Command Center & Jira Kanban Portfolio</title>
+  <style>
+    /* =========================================================================
+       DESIGN TOKENS & SELF-CONTAINED ENTERPRISE THEME (LINEAR + JIRA INSPIRED)
+       ========================================================================= */
+    :root {
+      --bg-app: #f8fafc;
+      --bg-surface: #ffffff;
+      --bg-elevated: #f1f5f9;
+      --bg-card: #ffffff;
+      --bg-input: #f8fafc;
+      --border-subtle: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --text-primary: #0f172a;
+      --text-secondary: #475569;
+      --text-muted: #64748b;
+      --accent-primary: #4f46e5;
+      --accent-hover: #4338ca;
+      --accent-soft: rgba(79, 70, 229, 0.1);
+      --accent-border: rgba(79, 70, 229, 0.28);
+      --status-backlog: #64748b;
+      --status-ready: #2563eb;
+      --status-progress: #d97706;
+      --status-review: #9333ea;
+      --status-done: #059669;
+      --danger: #e11d48;
+      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
+      --shadow-md: 0 8px 24px rgba(15, 23, 42, 0.08);
+      --shadow-lg: 0 20px 45px rgba(15, 23, 42, 0.18);
+      --radius-sm: 6px;
+      --radius-md: 10px;
+      --radius-lg: 14px;
+      --radius-xl: 18px;
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+    }
+
+    html.dark {
+      --bg-app: #090d16;
+      --bg-surface: #111827;
+      --bg-elevated: #172033;
+      --bg-card: #182235;
+      --bg-input: #0d1322;
+      --border-subtle: #243047;
+      --border-strong: #334155;
+      --text-primary: #f1f5f9;
+      --text-secondary: #94a3b8;
+      --text-muted: #64748b;
+      --accent-primary: #6366f1;
+      --accent-hover: #818cf8;
+      --accent-soft: rgba(99, 102, 241, 0.14);
+      --accent-border: rgba(99, 102, 241, 0.35);
+      --status-backlog: #94a3b8;
+      --status-ready: #60a5fa;
+      --status-progress: #fbbf24;
+      --status-review: #c084fc;
+      --status-done: #34d399;
+      --danger: #fb7185;
+      --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.35);
+      --shadow-md: 0 10px 28px rgba(0, 0, 0, 0.45);
+      --shadow-lg: 0 24px 55px rgba(0, 0, 0, 0.65);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: var(--font-sans);
+      background-color: var(--bg-app);
+      color: var(--text-primary);
+      line-height: 1.5;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Custom Scrollbars */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: var(--border-strong); border-radius: 999px; }
+
+    /* =========================================================================
+       LAYOUT & HEADER SHELL
+       ========================================================================= */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: var(--bg-surface);
+      border-bottom: 1px solid var(--border-subtle);
+      backdrop-filter: blur(12px);
+    }
+
+    .container {
+      max-width: 1580px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 0 1.25rem;
+    }
+
+    .topbar-inner {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      padding: 0.75rem 0;
+    }
+
+    .brand-cluster {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      min-width: 0;
+    }
+
+    .brand-logo {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #4f46e5, #0ea5e9);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #fff;
+      flex-shrink: 0;
+      box-shadow: 0 4px 14px rgba(79, 70, 229, 0.35);
+    }
+
+    .breadcrumb-bar {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.45rem;
+      font-size: 0.9rem;
+      font-weight: 700;
+    }
+
+    .breadcrumb-link {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-primary);
+      padding: 0.3rem 0.65rem;
+      border-radius: var(--radius-sm);
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      transition: all 0.15s ease;
+    }
+
+    .breadcrumb-link:hover {
+      border-color: var(--accent-primary);
+      color: var(--accent-primary);
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.42rem;
+      padding: 0.48rem 0.85rem;
+      border-radius: var(--radius-sm);
+      font-size: 0.8rem;
+      font-weight: 600;
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-surface);
+      color: var(--text-primary);
+      cursor: pointer;
+      transition: all 0.15s ease;
+      white-space: nowrap;
+      font-family: inherit;
+    }
+
+    .btn:hover {
+      border-color: var(--border-strong);
+      background: var(--bg-elevated);
+    }
+
+    .btn-primary {
+      background: var(--accent-primary);
+      border-color: var(--accent-primary);
+      color: #ffffff;
+      box-shadow: 0 2px 8px rgba(79, 70, 229, 0.3);
+    }
+
+    .btn-primary:hover {
+      background: var(--accent-hover);
+      border-color: var(--accent-hover);
+    }
+
+    .btn-danger {
+      color: var(--danger);
+      border-color: rgba(225, 29, 72, 0.25);
+    }
+
+    .btn-danger:hover {
+      background: rgba(225, 29, 72, 0.1);
+      border-color: var(--danger);
+    }
+
+    .btn-icon {
+      padding: 0.48rem;
+    }
+
+    /* Inputs & Selects */
+    .input, .select, .textarea {
+      width: 100%;
+      padding: 0.48rem 0.72rem;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-input);
+      color: var(--text-primary);
+      font-size: 0.82rem;
+      font-family: inherit;
+      transition: border-color 0.15s ease;
+    }
+
+    .input:focus, .select:focus, .textarea:focus {
+      outline: none;
+      border-color: var(--accent-primary);
+    }
+
+    .mono { font-family: var(--font-mono); }
+
+    /* =========================================================================
+       KPI RIBBON & SUB-NAVIGATION
+       ========================================================================= */
+    .kpi-ribbon {
+      background: var(--bg-surface);
+      border-bottom: 1px solid var(--border-subtle);
+      padding: 0.65rem 0;
+    }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(195px, 1fr));
+      gap: 0.75rem;
+    }
+
+    .kpi-chip {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 0.55rem 0.85rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+    }
+
+    .kpi-chip-label {
+      font-size: 0.72rem;
+      color: var(--text-secondary);
+      font-weight: 500;
+    }
+
+    .kpi-chip-val {
+      font-family: var(--font-mono);
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    /* =========================================================================
+       MASTER GOALS DASHBOARD (#goals)
+       ========================================================================= */
+    .main-area {
+      flex: 1;
+      padding: 1.35rem 0 2.5rem;
+    }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 0.85rem 1rem;
+      margin-bottom: 1.25rem;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .toolbar-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.55rem;
+      flex: 1;
+    }
+
+    .goals-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(360px, 1fr));
+      gap: 1.15rem;
+    }
+
+    .goal-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-xl);
+      padding: 1.25rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 1rem;
+      box-shadow: var(--shadow-sm);
+      cursor: pointer;
+      transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .goal-card:hover {
+      transform: translateY(-3px);
+      border-color: var(--accent-primary);
+      box-shadow: var(--shadow-md);
+    }
+
+    .goal-card-accent {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 4px;
+    }
+
+    .goal-card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.3rem;
+      font-size: 0.7rem;
+      font-weight: 700;
+      padding: 0.2rem 0.55rem;
+      border-radius: 999px;
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-elevated);
+      color: var(--text-secondary);
+    }
+
+    .pill-accent {
+      background: var(--accent-soft);
+      border-color: var(--accent-border);
+      color: var(--accent-primary);
+    }
+
+    .pill-success {
+      background: rgba(16, 185, 129, 0.12);
+      border-color: rgba(16, 185, 129, 0.3);
+      color: var(--status-done);
+    }
+
+    .pill-warn {
+      background: rgba(245, 158, 11, 0.12);
+      border-color: rgba(245, 158, 11, 0.3);
+      color: var(--status-progress);
+    }
+
+    .goal-title {
+      font-size: 1.08rem;
+      font-weight: 800;
+      line-height: 1.32;
+      margin-top: 0.55rem;
+      color: var(--text-primary);
+    }
+
+    .goal-outcome {
+      font-size: 0.8rem;
+      color: var(--text-secondary);
+      margin-top: 0.35rem;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .goal-emotion-quote {
+      margin-top: 0.65rem;
+      padding: 0.55rem 0.7rem;
+      border-radius: var(--radius-md);
+      background: var(--bg-elevated);
+      border-left: 3px solid var(--accent-primary);
+      font-size: 0.75rem;
+      color: var(--text-secondary);
+      font-style: italic;
+    }
+
+    /* Segmented Pipeline Distribution Bar */
+    .progress-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.74rem;
+      margin-bottom: 0.35rem;
+    }
+
+    .segmented-bar {
+      height: 8px;
+      width: 100%;
+      background: var(--bg-elevated);
+      border-radius: 999px;
+      overflow: hidden;
+      display: flex;
+      gap: 2px;
+    }
+
+    .seg-done { background: var(--status-done); }
+    .seg-review { background: var(--status-review); }
+    .seg-progress { background: var(--status-progress); }
+    .seg-ready { background: var(--status-ready); }
+    .seg-backlog { background: var(--border-strong); }
+
+    .next-up-box {
+      padding: 0.55rem 0.75rem;
+      border-radius: var(--radius-md);
+      background: var(--bg-input);
+      border: 1px solid var(--border-subtle);
+      font-size: 0.75rem;
+    }
+
+    .goal-card-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      padding-top: 0.75rem;
+      border-top: 1px solid var(--border-subtle);
+    }
+
+    /* =========================================================================
+       GOAL TRACKER VIEW (#tracker/<goalId>) & SUB-TABS
+       ========================================================================= */
+    .subnav-tabs {
+      display: inline-flex;
+      flex-wrap: wrap;
+      gap: 0.3rem;
+      background: var(--bg-elevated);
+      padding: 0.3rem;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-subtle);
+    }
+
+    .subnav-btn {
+      padding: 0.4rem 0.8rem;
+      border-radius: var(--radius-sm);
+      font-size: 0.78rem;
+      font-weight: 600;
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      transition: all 0.15s ease;
+    }
+
+    .subnav-btn.active {
+      background: var(--bg-surface);
+      color: var(--accent-primary);
+      box-shadow: var(--shadow-sm);
+    }
+
+    /* 5-Column Jira Kanban Board */
+    .kanban-board {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(255px, 1fr));
+      gap: 0.9rem;
+      overflow-x: auto;
+      padding-bottom: 0.75rem;
+      align-items: start;
+    }
+
+    .kanban-col {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 0.75rem;
+      min-height: 520px;
+      display: flex;
+      flex-direction: column;
+      gap: 0.65rem;
+      transition: border-color 0.15s ease, background-color 0.15s ease;
+    }
+
+    .kanban-col.drag-over {
+      border-color: var(--accent-primary);
+      background: var(--accent-soft);
+    }
+
+    .kanban-col-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0.2rem 0.25rem 0.45rem;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .col-title-wrap {
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+      font-size: 0.74rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-secondary);
+    }
+
+    .status-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+    }
+
+    .ticket-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.65rem;
+      flex: 1;
+    }
+
+    .ticket-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 0.8rem;
+      cursor: pointer;
+      box-shadow: var(--shadow-sm);
+      transition: transform 0.14s ease, border-color 0.14s ease, box-shadow 0.14s ease;
+      display: flex;
+      flex-direction: column;
+      gap: 0.55rem;
+      user-select: none;
+    }
+
+    .ticket-card:hover {
+      transform: translateY(-2px);
+      border-color: var(--accent-primary);
+      box-shadow: var(--shadow-md);
+    }
+
+    .ticket-card.dragging {
+      opacity: 0.45;
+      transform: scale(0.98);
+    }
+
+    .ticket-title {
+      font-size: 0.82rem;
+      font-weight: 700;
+      line-height: 1.38;
+      color: var(--text-primary);
+    }
+
+    .ticket-kpi {
+      font-size: 0.72rem;
+      color: var(--text-secondary);
+      background: var(--bg-elevated);
+      padding: 0.42rem 0.55rem;
+      border-radius: var(--radius-sm);
+      line-height: 1.35;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .ticket-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.7rem;
+      color: var(--text-muted);
+      padding-top: 0.25rem;
+    }
+
+    /* Timeline Roadmap & Telemetry Views */
+    .panel {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-xl);
+      padding: 1.35rem;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .phase-block {
+      border-left: 2px solid var(--accent-primary);
+      padding-left: 1.15rem;
+      margin-bottom: 1.75rem;
+      position: relative;
+    }
+
+    .phase-block::before {
+      content: "";
+      position: absolute;
+      left: -7px;
+      top: 4px;
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: var(--accent-primary);
+    }
+
+    .phase-tickets-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+      gap: 0.8rem;
+      margin-top: 0.8rem;
+    }
+
+    /* =========================================================================
+       MODALS (TICKET INSPECTOR, CREATE TICKET, CREATE GOAL, CONFIRM)
+       ========================================================================= */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      background: rgba(3, 7, 18, 0.76);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+      overflow-y: auto;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-dialog {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-xl);
+      width: 100%;
+      max-width: 960px;
+      max-height: 92vh;
+      display: flex;
+      flex-direction: column;
+      box-shadow: var(--shadow-lg);
+      overflow: hidden;
+      margin: auto;
+    }
+
+    .modal-dialog.modal-md { max-width: 660px; }
+    .modal-dialog.modal-sm { max-width: 440px; }
+
+    .modal-header {
+      padding: 1rem 1.35rem;
+      border-bottom: 1px solid var(--border-subtle);
+      background: var(--bg-elevated);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+    }
+
+    .modal-body {
+      padding: 1.35rem;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 1.15rem;
+    }
+
+    .modal-two-col {
+      display: grid;
+      grid-template-columns: 1.45fr 1fr;
+      gap: 1.25rem;
+    }
+
+    @media (max-width: 820px) {
+      .modal-two-col { grid-template-columns: 1fr; }
+      .goals-grid { grid-template-columns: 1fr; }
+    }
+
+    .smarter-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 0.65rem;
+    }
+
+    .smarter-card {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 0.75rem;
+    }
+
+    .smarter-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 22px;
+      height: 22px;
+      border-radius: 6px;
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      font-weight: 800;
+      background: var(--accent-soft);
+      color: var(--accent-primary);
+      margin-right: 0.4rem;
+    }
+
+    .form-grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.75rem;
+    }
+
+    .form-grid-3 {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 0.75rem;
+    }
+
+    @media (max-width: 640px) {
+      .form-grid-2, .form-grid-3 { grid-template-columns: 1fr; }
+    }
+
+    .form-label {
+      display: block;
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: var(--text-secondary);
+      margin-bottom: 0.3rem;
+    }
+
+    /* Toast Notification */
+    .toast {
+      position: fixed;
+      bottom: 1.25rem;
+      right: 1.25rem;
+      z-index: 80;
+      background: #0f172a;
+      color: #f8fafc;
+      border: 1px solid rgba(99, 102, 241, 0.45);
+      padding: 0.65rem 1rem;
+      border-radius: var(--radius-md);
+      font-size: 0.8rem;
+      font-weight: 600;
+      box-shadow: var(--shadow-lg);
+      display: none;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .toast.show { display: flex; }
+
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+
+  <!-- =========================================================================
+       PERSISTENT TOP COMMAND BAR (DYNAMICALLY ADAPTS TO #goals OR #tracker)
+       ========================================================================= -->
+  <header class="topbar">
+    <div class="container">
+      <div class="topbar-inner">
+        <!-- Left: Brand or Breadcrumb Navigation -->
+        <div class="brand-cluster" id="header-left-cluster">
+          <!-- Populated dynamically by router -->
+        </div>
+
+        <!-- Right: Global & Contextual Actions -->
+        <div class="header-actions" id="header-right-actions">
+          <!-- Populated dynamically by router -->
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- =========================================================================
+       KPI TELEMETRY STRIP (PORTFOLIO LEVEL OR GOAL LEVEL)
+       ========================================================================= -->
+  <section class="kpi-ribbon">
+    <div class="container">
+      <div class="kpi-grid" id="kpi-strip-container">
+        <!-- Populated dynamically -->
+      </div>
+    </div>
+  </section>
+
+  <!-- =========================================================================
+       VIEW 1: MASTER GOALS PORTFOLIO DASHBOARD (#goals)
+       ========================================================================= -->
+  <main class="main-area container" id="view-goals">
+    <!-- Filter & Search Toolbar -->
+    <div class="toolbar">
+      <div class="toolbar-group">
+        <div style="position: relative; flex: 1; min-width: 220px; max-width: 340px;">
+          <input type="text" id="goal-search" class="input" placeholder="Search goals, roles, skills, or tags..." oninput="renderGoalsDashboard()" />
+        </div>
+        <select id="goal-filter-status" class="select" style="width: auto;" onchange="renderGoalsDashboard()">
+          <option value="ALL">All Goal Statuses</option>
+          <option value="Active">Active Sprints</option>
+          <option value="Planning">Planning / Queued</option>
+          <option value="Completed">Completed (100%)</option>
+        </select>
+        <select id="goal-sort" class="select" style="width: auto;" onchange="renderGoalsDashboard()">
+          <option value="default">Sort: Priority Order</option>
+          <option value="progress-desc">Sort: Highest Completion %</option>
+          <option value="progress-asc">Sort: Lowest Completion %</option>
+          <option value="tickets-desc">Sort: Most Milestones</option>
+        </select>
+      </div>
+      <div style="display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap;">
+        <button class="btn" onclick="exportWorkspaceJSON()" title="Download complete multi-goal backup">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          Export JSON
+        </button>
+        <label class="btn" style="cursor: pointer;" title="Restore workspace from JSON file">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+          Import JSON
+          <input type="file" accept=".json" style="display: none;" onchange="importWorkspaceJSON(event)" />
+        </label>
+      </div>
+    </div>
+
+    <!-- Goals Portfolio Grid -->
+    <div class="goals-grid" id="goals-grid">
+      <!-- Goal Cards rendered here -->
+    </div>
+  </main>
+
+  <!-- =========================================================================
+       VIEW 2: GOAL-SPECIFIC SMARTER JIRA KANBAN TRACKER (#tracker/<goalId>)
+       ========================================================================= -->
+  <main class="main-area container hidden" id="view-tracker">
+    <!-- Goal Banner & Sub-navigation -->
+    <div class="toolbar">
+      <div class="subnav-tabs" role="tablist">
+        <button class="subnav-btn active" id="tab-kanban" onclick="switchTrackerTab('kanban')">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="5" height="18" rx="1"/><rect x="10" y="3" width="5" height="12" rx="1"/><rect x="17" y="3" width="5" height="15" rx="1"/></svg>
+          Kanban Board
+        </button>
+        <button class="subnav-btn" id="tab-roadmap" onclick="switchTrackerTab('roadmap')">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><circle cx="4" cy="6" r="1.5"/><circle cx="4" cy="12" r="1.5"/><circle cx="4" cy="18" r="1.5"/></svg>
+          Timeline Roadmap
+        </button>
+        <button class="subnav-btn" id="tab-telemetry" onclick="switchTrackerTab('telemetry')">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+          Evidence & Telemetry
+        </button>
+        <button class="subnav-btn" id="tab-audit" onclick="switchTrackerTab('audit')">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+          Weekly SMARTER Audit
+        </button>
+      </div>
+
+      <!-- Ticket Filters (Visible on Kanban Tab) -->
+      <div class="toolbar-group" id="kanban-filter-bar" style="justify-content: flex-end;">
+        <input type="text" id="ticket-search" class="input" style="max-width: 230px;" placeholder="Search ticket ID, KPI, skill..." oninput="renderKanbanBoard()" />
+        <select id="ticket-filter-phase" class="select" style="width: auto;" onchange="renderKanbanBoard()">
+          <option value="ALL">All Phases / Epics</option>
+        </select>
+        <select id="ticket-filter-priority" class="select" style="width: auto;" onchange="renderKanbanBoard()">
+          <option value="ALL">All Priorities</option>
+          <option value="Critical">Critical (P0)</option>
+          <option value="High">High (P1)</option>
+          <option value="Medium">Medium (P2)</option>
+        </select>
+      </div>
+    </div>
+
+    <!-- SUB-VIEW A: 5-COLUMN KANBAN BOARD -->
+    <section id="subview-kanban">
+      <div class="kanban-board">
+        <div class="kanban-col" data-status="Backlog" ondragover="onDragOver(event)" ondragleave="onDragLeave(event)" ondrop="onDrop(event, 'Backlog')">
+          <div class="kanban-col-header">
+            <div class="col-title-wrap"><span class="status-dot" style="background: var(--status-backlog);"></span>Backlog</div>
+            <span class="pill mono" id="col-count-Backlog">0</span>
+          </div>
+          <div class="ticket-list" id="col-list-Backlog"></div>
+        </div>
+
+        <div class="kanban-col" data-status="Ready" ondragover="onDragOver(event)" ondragleave="onDragLeave(event)" ondrop="onDrop(event, 'Ready')">
+          <div class="kanban-col-header">
+            <div class="col-title-wrap"><span class="status-dot" style="background: var(--status-ready);"></span>Ready for Sprint</div>
+            <span class="pill mono" id="col-count-Ready">0</span>
+          </div>
+          <div class="ticket-list" id="col-list-Ready"></div>
+        </div>
+
+        <div class="kanban-col" data-status="In Progress" ondragover="onDragOver(event)" ondragleave="onDragLeave(event)" ondrop="onDrop(event, 'In Progress')">
+          <div class="kanban-col-header">
+            <div class="col-title-wrap"><span class="status-dot" style="background: var(--status-progress);"></span>In Progress</div>
+            <span class="pill mono" id="col-count-In Progress">0</span>
+          </div>
+          <div class="ticket-list" id="col-list-In Progress"></div>
+        </div>
+
+        <div class="kanban-col" data-status="In Review" ondragover="onDragOver(event)" ondragleave="onDragLeave(event)" ondrop="onDrop(event, 'In Review')">
+          <div class="kanban-col-header">
+            <div class="col-title-wrap"><span class="status-dot" style="background: var(--status-review);"></span>Evidence Review</div>
+            <span class="pill mono" id="col-count-In Review">0</span>
+          </div>
+          <div class="ticket-list" id="col-list-In Review"></div>
+        </div>
+
+        <div class="kanban-col" data-status="Done" ondragover="onDragOver(event)" ondragleave="onDragLeave(event)" ondrop="onDrop(event, 'Done')">
+          <div class="kanban-col-header">
+            <div class="col-title-wrap"><span class="status-dot" style="background: var(--status-done);"></span>Done (Verified)</div>
+            <span class="pill mono" id="col-count-Done">0</span>
+          </div>
+          <div class="ticket-list" id="col-list-Done"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SUB-VIEW B: TIMELINE ROADMAP -->
+    <section id="subview-roadmap" class="hidden">
+      <div class="panel" id="tracker-roadmap-container"></div>
+    </section>
+
+    <!-- SUB-VIEW C: EVIDENCE & TELEMETRY -->
+    <section id="subview-telemetry" class="hidden">
+      <div class="panel" id="tracker-telemetry-container"></div>
+    </section>
+
+    <!-- SUB-VIEW D: WEEKLY SMARTER AUDIT -->
+    <section id="subview-audit" class="hidden">
+      <div class="panel" id="tracker-audit-container"></div>
+    </section>
+  </main>
+
+  <!-- =========================================================================
+       MODAL 1: CREATE NEW GOAL WIZARD (+ Create New Goal)
+       ========================================================================= -->
+  <div class="modal-backdrop" id="modal-create-goal" onclick="closeBackdrop(event, 'modal-create-goal')">
+    <div class="modal-dialog modal-md">
+      <div class="modal-header">
+        <div>
+          <span class="pill pill-accent mono">NEW PORTFOLIO GOAL</span>
+          <h3 style="font-size: 1.05rem; font-weight: 800; margin-top: 0.25rem;">Create SMARTER Goal & Dedicated Jira Board</h3>
+        </div>
+        <button class="btn btn-icon" onclick="closeModal('modal-create-goal')">✕</button>
+      </div>
+      <form class="modal-body" onsubmit="handleCreateGoal(event)">
+        <div class="form-grid-2">
+          <div>
+            <label class="form-label">Goal Title *</label>
+            <input type="text" id="cg-title" class="input" required placeholder="e.g., Principal Rust & Distributed Storage Engineer" />
+          </div>
+          <div>
+            <label class="form-label">Category / Track *</label>
+            <select id="cg-category" class="select">
+              <option value="Cloud & AI Infrastructure">Cloud & AI Infrastructure</option>
+              <option value="Systems & Distributed Engineering">Systems & Distributed Engineering</option>
+              <option value="Quantitative & Low-Latency Trading">Quantitative & Low-Latency Trading</option>
+              <option value="Security & Platform Architecture">Security & Platform Architecture</option>
+              <option value="Product & Full-Stack Engineering">Product & Full-Stack Engineering</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-grid-3">
+          <div>
+            <label class="form-label">Timeframe Label *</label>
+            <input type="text" id="cg-timeframe" class="input" required placeholder="e.g., 4 Months / 16 Weeks" />
+          </div>
+          <div>
+            <label class="form-label">Start Date *</label>
+            <input type="date" id="cg-start" class="input" required value="2026-12-07" />
+          </div>
+          <div>
+            <label class="form-label">Ticket Key Prefix *</label>
+            <input type="text" id="cg-prefix" class="input mono" required maxlength="6" placeholder="e.g., RST" />
+          </div>
+        </div>
+
+        <div>
+          <label class="form-label">Target Role / Measurable Outcome *</label>
+          <input type="text" id="cg-outcome" class="input" required placeholder="e.g., Build and benchmark a Raft-replicated key-value store in Rust capable of 120k ops/sec." />
+        </div>
+
+        <div>
+          <label class="form-label">Emotion / Intrinsic Driver ("Why this matters") *</label>
+          <input type="text" id="cg-emotion" class="input" required placeholder="e.g., Deep mastery of systems internals—fearless debugging race conditions and network partitions." />
+        </div>
+
+        <div class="form-grid-2">
+          <div>
+            <label class="form-label">Phase Names (Comma-separated)</label>
+            <input type="text" id="cg-phases" class="input" value="Phase 1: Foundations, Phase 2: Core Build, Phase 3: Scale & Benchmark" />
+          </div>
+          <div>
+            <label class="form-label">Starter Milestone Seed</label>
+            <select id="cg-seed" class="select">
+              <option value="starter3">Auto-generate 3 SMARTER Starter Tickets (1 per Phase)</option>
+              <option value="empty">Start with Empty Kanban Board</option>
+            </select>
+          </div>
+        </div>
+
+        <div style="display: flex; justify-content: flex-end; gap: 0.5rem; padding-top: 0.5rem; border-top: 1px solid var(--border-subtle);">
+          <button type="button" class="btn" onclick="closeModal('modal-create-goal')">Cancel</button>
+          <button type="submit" class="btn btn-primary">Create Goal & Open Kanban →</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- =========================================================================
+       MODAL 2: CREATE SMARTER TICKET IN ACTIVE GOAL (+ Create Ticket)
+       ========================================================================= -->
+  <div class="modal-backdrop" id="modal-create-ticket" onclick="closeBackdrop(event, 'modal-create-ticket')">
+    <div class="modal-dialog modal-md">
+      <div class="modal-header">
+        <div>
+          <span class="pill pill-accent mono" id="ct-goal-badge">GOAL TICKET</span>
+          <h3 style="font-size: 1.05rem; font-weight: 800; margin-top: 0.25rem;">Add SMARTER Micro-Milestone</h3>
+        </div>
+        <button class="btn btn-icon" onclick="closeModal('modal-create-ticket')">✕</button>
+      </div>
+      <form class="modal-body" onsubmit="handleCreateTicket(event)">
+        <div class="form-grid-3">
+          <div>
+            <label class="form-label">Ticket ID *</label>
+            <input type="text" id="ct-id" class="input mono" required placeholder="e.g., CLD-108" />
+          </div>
+          <div>
+            <label class="form-label">Phase / Epic *</label>
+            <select id="ct-phase" class="select" required></select>
+          </div>
+          <div>
+            <label class="form-label">Priority</label>
+            <select id="ct-priority" class="select">
+              <option value="Critical">Critical (P0)</option>
+              <option value="High">High (P1)</option>
+              <option value="Medium">Medium (P2)</option>
+            </select>
+          </div>
+        </div>
+
+        <div>
+          <label class="form-label">Milestone Summary Title (Include Time-Bound Days) *</label>
+          <input type="text" id="ct-title" class="input" required placeholder="e.g., Implement eBPF Packet Filtering & Latency Tracing in 4 Days" />
+        </div>
+
+        <div class="form-grid-3">
+          <div>
+            <label class="form-label">Duration (Days) *</label>
+            <input type="number" id="ct-days" class="input" min="1" max="21" value="3" required />
+          </div>
+          <div>
+            <label class="form-label">Story Points *</label>
+            <input type="number" id="ct-points" class="input" min="1" max="21" value="5" required />
+          </div>
+          <div>
+            <label class="form-label">Timeline Label</label>
+            <input type="text" id="ct-timeline" class="input" value="Sprint Current" />
+          </div>
+        </div>
+
+        <div class="form-grid-2">
+          <div>
+            <label class="form-label">S — Specific Deliverable *</label>
+            <textarea id="ct-specific" class="textarea" rows="2" required placeholder="Exact artifact, CLI script, architecture, or model to build..."></textarea>
+          </div>
+          <div>
+            <label class="form-label">M — Measurable KPIs *</label>
+            <textarea id="ct-measurable" class="textarea" rows="2" required placeholder="Latency < 50ms, 0 CVEs, 100% idempotent apply..."></textarea>
+          </div>
+        </div>
+
+        <div class="form-grid-2">
+          <div>
+            <label class="form-label">A — Achievable Daily Plan</label>
+            <input type="text" id="ct-achievable" class="input" placeholder="3 days × 3.5 hrs/day focused execution" />
+          </div>
+          <div>
+            <label class="form-label">R — Relevant Production Value</label>
+            <input type="text" id="ct-relevant" class="input" placeholder="Directly maps to L5 production operations" />
+          </div>
+        </div>
+
+        <div class="form-grid-2">
+          <div>
+            <label class="form-label">E — Emotion / Confidence Anchor *</label>
+            <input type="text" id="ct-emotion" class="input" required placeholder="How mastering this shifts your confidence..." />
+          </div>
+          <div>
+            <label class="form-label">R — Reviewed (Verification Proof) *</label>
+            <input type="text" id="ct-reviewed" class="input" required placeholder="Git repo commit + benchmark output log" />
+          </div>
+        </div>
+
+        <div>
+          <label class="form-label">Industry Benchmark Fact / Rationale</label>
+          <input type="text" id="ct-fact" class="input" placeholder="e.g., Top-decile SRE teams enforce automated canary rollbacks under 30 seconds." />
+        </div>
+
+        <div>
+          <label class="form-label">Subtasks (One per line)</label>
+          <textarea id="ct-subtasks" class="textarea" rows="2" placeholder="Configure environment & baseline test&#10;Implement core feature & run load benchmark"></textarea>
+        </div>
+
+        <div style="display: flex; justify-content: flex-end; gap: 0.5rem; padding-top: 0.5rem; border-top: 1px solid var(--border-subtle);">
+          <button type="button" class="btn" onclick="closeModal('modal-create-ticket')">Cancel</button>
+          <button type="submit" class="btn btn-primary">Add to Kanban Board</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- =========================================================================
+       MODAL 3: TICKET DETAIL INSPECTOR (TWO-COLUMN SMARTER + EVIDENCE LOG)
+       ========================================================================= -->
+  <div class="modal-backdrop" id="modal-ticket-detail" onclick="closeBackdrop(event, 'modal-ticket-detail')">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <div style="display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap;">
+          <span class="pill pill-accent mono" id="td-id">CLD-101</span>
+          <span class="pill" id="td-phase">Phase 1</span>
+          <span class="pill mono" id="td-time">3 Days • 5 pts</span>
+        </div>
+        <div style="display: flex; align-items: center; gap: 0.5rem;">
+          <select id="td-status-select" class="select" style="width: auto; font-weight: 700;" onchange="handleModalStatusChange()">
+            <option value="Backlog">Backlog</option>
+            <option value="Ready">Ready for Sprint</option>
+            <option value="In Progress">In Progress</option>
+            <option value="In Review">Evidence Review</option>
+            <option value="Done">Done (Verified)</option>
+          </select>
+          <button class="btn btn-danger btn-icon" title="Delete Ticket" onclick="deleteActiveTicket()">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/></svg>
+          </button>
+          <button class="btn btn-icon" onclick="closeModal('modal-ticket-detail')">✕</button>
+        </div>
+      </div>
+
+      <div class="modal-body">
+        <div>
+          <h2 id="td-title" style="font-size: 1.25rem; font-weight: 800; line-height: 1.32;">Ticket Title</h2>
+          <div style="margin-top: 0.65rem; padding: 0.7rem 0.9rem; border-radius: var(--radius-md); background: var(--accent-soft); border: 1px solid var(--accent-border); font-size: 0.8rem;">
+            <strong style="color: var(--accent-primary); text-transform: uppercase; font-size: 0.7rem; letter-spacing: 0.04em;">Production Fact & Industry Benchmark:</strong>
+            <p id="td-fact" style="margin-top: 0.2rem; color: var(--text-primary);"></p>
+          </div>
+        </div>
+
+        <div class="modal-two-col">
+          <!-- Left Column: Full 7-Pillar SMARTER Breakdown -->
+          <div style="display: flex; flex-direction: column; gap: 0.65rem;">
+            <h4 style="font-size: 0.76rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-secondary);">7-Pillar SMARTER Specification</h4>
+            <div class="smarter-grid" id="td-smarter-grid"></div>
+          </div>
+
+          <!-- Right Column: Subtasks Checklist & Empirical Evidence Log -->
+          <div style="display: flex; flex-direction: column; gap: 1rem;">
+            <div style="background: var(--bg-elevated); border: 1px solid var(--border-subtle); border-radius: var(--radius-md); padding: 0.85rem;">
+              <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.55rem;">
+                <h4 style="font-size: 0.78rem; font-weight: 800;">Execution Subtasks</h4>
+                <span class="mono" id="td-subtask-counter" style="font-size: 0.72rem; color: var(--status-done); font-weight: 700;">0/0</span>
+              </div>
+              <div id="td-subtasks-list" style="display: flex; flex-direction: column; gap: 0.4rem;"></div>
+              <div style="display: flex; gap: 0.4rem; margin-top: 0.6rem;">
+                <input type="text" id="td-new-subtask" class="input" placeholder="Add verification subtask..." onkeydown="if(event.key==='Enter'){event.preventDefault();addSubtaskToActiveTicket();}" />
+                <button type="button" class="btn" onclick="addSubtaskToActiveTicket()">+ Add</button>
+              </div>
+            </div>
+
+            <div style="background: var(--bg-elevated); border: 1px solid var(--border-subtle); border-radius: var(--radius-md); padding: 0.85rem; display: flex; flex-direction: column; gap: 0.6rem;">
+              <div style="display: flex; justify-content: space-between; align-items: center;">
+                <h4 style="font-size: 0.78rem; font-weight: 800;">Empirical Evidence & Proof Log</h4>
+                <span style="font-size: 0.68rem; color: var(--text-muted);">Gate for Done</span>
+              </div>
+              <div>
+                <label class="form-label">Repository / PR / Artifact URL</label>
+                <input type="url" id="td-ev-url" class="input mono" placeholder="https://github.com/..." />
+              </div>
+              <div>
+                <label class="form-label">Measured KPI / Benchmark Output</label>
+                <input type="text" id="td-ev-metric" class="input mono" placeholder="e.g., p99=118ms, 0 CVEs, 100% idempotent" />
+              </div>
+              <div>
+                <label class="form-label">CLI Output / Architecture Notes</label>
+                <textarea id="td-ev-notes" class="textarea" rows="3" placeholder="Paste benchmark results, lessons learned, or verification proof..."></textarea>
+              </div>
+              <button type="button" class="btn btn-primary" onclick="saveActiveTicketEvidence()" style="width: 100%;">Save Evidence Artifact</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================================
+       MODAL 4: CONFIRMATION DIALOG (Replaces browser confirm())
+       ========================================================================= -->
+  <div class="modal-backdrop" id="modal-confirm" onclick="closeBackdrop(event, 'modal-confirm')">
+    <div class="modal-dialog modal-sm">
+      <div class="modal-header">
+        <h3 id="confirm-title" style="font-size: 0.98rem; font-weight: 800;">Confirm Action</h3>
+        <button class="btn btn-icon" onclick="closeModal('modal-confirm')">✕</button>
+      </div>
+      <div class="modal-body">
+        <p id="confirm-message" style="font-size: 0.84rem; color: var(--text-secondary);"></p>
+        <div style="display: flex; justify-content: flex-end; gap: 0.5rem; margin-top: 0.5rem;">
+          <button class="btn" onclick="closeModal('modal-confirm')">Cancel</button>
+          <button class="btn btn-danger" id="confirm-yes-btn">Confirm</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Banner -->
+  <div class="toast" id="toast-banner">
+    <span style="color: #34d399;">●</span>
+    <span id="toast-text">Action completed</span>
+  </div>
+
+  <script>
+    /* =========================================================================
+       1. SEED DATA: 3 RICH, DATA-DRIVEN SMARTER GOALS + FULL TICKET BOARDS
+       ========================================================================= */
+    const STORAGE_KEY = "smarter_goal_portfolio_v1";
+    const THEME_KEY = "smarter_goal_theme_v1";
+
+    const DEFAULT_PORTFOLIO = {
+      goals: [
+        // ---------------------------------------------------------------------
+        // GOAL 1: PROFESSIONAL CLOUD & AI PLATFORM ENGINEER (8 MONTHS)
+        // ---------------------------------------------------------------------
+        {
+          id: "cloud-ai-engineer-8m",
+          title: "Professional Cloud & AI Platform Engineer",
+          category: "Cloud & AI Infrastructure",
+          accentColor: "#6366f1",
+          timeframe: "8 Months • 32 Weeks",
+          startDate: "2026-12-07",
+          targetDate: "2027-07-31",
+          prefix: "CAI",
+          status: "Active",
+          outcome: "Architect, train, quantize, deploy, and autoscale production AI/LLM systems on hardened Kubernetes & multi-AZ cloud infrastructure.",
+          emotion: "Total architectural authority—operating like a Principal Cloud & AI Engineer from bare Linux kernel tuning to elastic GPU clusters.",
+          phases: [
+            "Phase 1: Cloud Core & Net (M1–2)",
+            "Phase 2: IaC & Kubernetes (M3–4)",
+            "Phase 3: AI Training & LoRA (M5–6)",
+            "Phase 4: Inference & GPU Scale (M7–8)"
+          ],
+          auditChecks: {},
+          tickets: [
+            {
+              id: "CAI-101",
+              phase: "Phase 1: Cloud Core & Net (M1–2)",
+              timeline: "Month 1 • Week 1",
+              days: 3,
+              points: 5,
+              priority: "Critical",
+              status: "Done",
+              title: "Linux Kernel Internals, Bash Automation & Systemd Hardening in 3 Days",
+              fact: "Over 96.3% of the world's top 1 million cloud servers run Linux. Senior cloud engineers diagnose 70%+ of outages via procfs, cgroups, and systemd logs.",
+              smarter: {
+                specific: "Provision Ubuntu 24.04 LTS, write an idempotent Bash hardening script, configure custom systemd units with cgroup CPU/RAM limits, and lock down SSH + UFW.",
+                measurable: "100% automated bootstrap in < 45s; root SSH disabled; systemd service restarts within 2s of SIGKILL; ShellCheck passes with 0 warnings.",
+                achievable: "3 days × 3.5 hrs/day: Day 1 procfs/memory/lsof, Day 2 ss/tcpdump/DNS, Day 3 systemd + Bash hardening.",
+                relevant: "Every container runtime (containerd) and NVIDIA GPU driver sits directly on Linux namespaces and cgroups.",
+                timeBound: "Completed within 72 hours (Month 1, Days 1–3).",
+                emotion: "Eliminates black-box server anxiety—surgical confidence SSH-ing into any broken production Linux box.",
+                reviewed: "Push bootstrap script + systemd-analyze security score (< 2.0) to GitHub."
+              },
+              subtasks: [
+                { text: "Audit process memory, ulimits, and ss -tulpn listening sockets", done: true },
+                { text: "Create hardened systemd daemon with MemoryMax=512M", done: true },
+                { text: "Verify SSH key-only auth & UFW firewall rules", done: true }
+              ],
+              evidence: {
+                url: "https://github.com/cloud-ai-lab/linux-hardening-bootstrap",
+                metric: "Bootstrap 38s | systemd security exposure 1.4 | 0 ShellCheck warnings",
+                notes: "Verified SIGKILL recovery in 1.2s; disabled password auth and root login."
+              }
+            },
+            {
+              id: "CAI-102",
+              phase: "Phase 1: Cloud Core & Net (M1–2)",
+              timeline: "Month 1 • Week 2",
+              days: 4,
+              points: 5,
+              priority: "Critical",
+              status: "In Progress",
+              title: "Multi-AZ Cloud VPC, CIDR Subnetting & Private Endpoint Routing in 4 Days",
+              fact: "Misconfigured VPC routing and asymmetric NAT gateways cause ~38% of cloud security breaches and massive cross-AZ data transfer bills.",
+              smarter: {
+                specific: "Architect a 3-tier Multi-AZ VPC (Public ALB, Private App, Isolated Data/GPU) with /20 and /24 CIDR blocks, NAT Gateways, and S3/ECR VPC Endpoints.",
+                measurable: "0 private subnets with direct IGW routes; 100% S3/ECR traffic routed over private VPC Endpoints (cutting NAT cost > 60%).",
+                achievable: "4 days × 3.5 hrs/day: CIDR design, route tables, NACLs vs Security Groups, and VPC Flow Log verification.",
+                relevant: "Enterprise AI clusters require isolated subnets so training datasets and model weights never traverse public internet.",
+                timeBound: "Completed in 4 days (Month 1, Days 4–7).",
+                emotion: "Total clarity reading complex enterprise network topologies—never guessing why packets drop.",
+                reviewed: "Export VPC Flow Logs showing private S3 access without NAT traversal."
+              },
+              subtasks: [
+                { text: "Calculate non-overlapping /16 VPC and /24 AZ subnet CIDRs", done: true },
+                { text: "Configure Public, Private, and Isolated Route Tables", done: true },
+                { text: "Validate zero public ingress via Reachability Analyzer", done: false }
+              ],
+              evidence: { url: "", metric: "", notes: "" }
+            },
+            {
+              id: "CAI-103",
+              phase: "Phase 1: Cloud Core & Net (M1–2)",
+              timeline: "Month 1 • Week 3",
+              days: 3,
+              points: 5,
+              priority: "Critical",
+              status: "Ready",
+              title: "Zero-Trust Cloud IAM, OIDC Federation & KMS Envelope Encryption in 3 Days",
+              fact: "Compromised static cloud access keys remain the #1 cloud attack vector. Enterprise teams ban long-lived IAM keys in favor of short-lived STS tokens and OIDC.",
+              smarter: {
+                specific: "Eliminate static IAM keys; configure IAM Roles with Permission Boundaries, KMS Customer Managed Keys, and GitHub Actions OIDC federation.",
+                measurable: "0 static AKIA keys in account; IAM Access Analyzer reports 0 external principals; all volumes encrypted with KMS CMK.",
+                achievable: "3 days × 3.5 hrs/day: IAM policy evaluation logic, KMS envelope encryption, and GitHub OIDC assumption.",
+                relevant: "Required for SOC2/HIPAA compliance when fine-tuning sensitive enterprise datasets.",
+                timeBound: "Completed in 3 days (Month 1, Days 8–10).",
+                emotion: "Confidence to pass a Principal Security Engineer's IAM audit on the first attempt.",
+                reviewed: "Commit IAM trust policies + CloudTrail log proving temporary STS credential assumption."
+              },
+              subtasks: [
+                { text: "Author least-privilege IAM policy with PrincipalTag conditions", done: false },
+                { text: "Configure KMS CMK with automatic key rotation", done: false },
+                { text: "Set up OIDC Identity Provider for keyless CI/CD", done: false }
+              ],
+              evidence: { url: "", metric: "", notes: "" }
+            },
+            {
+              id: "CAI-104",
+              phase: "Phase 1: Cloud Core & Net (M1–2)",
+              timeline: "Month 2 • Week 7",
+              days: 5,
+              points: 8,
+              priority: "High",
+              status: "Ready",
+              title: "Security-Gated CI/CD Pipeline (Trivy, Gitleaks) & Blue/Green Rollout in 5 Days",
+              fact: "DORA Elite performers deploy multiple times daily with < 5% change failure rate by automating secret scanning, CVE gates, and zero-downtime rollouts.",
+              smarter: {
+                specific: "Build a multi-stage GitHub Actions pipeline with Gitleaks secret detection, Trivy CVE blocking, and automated Blue/Green deployment with instant rollback.",
+                measurable: "Pipeline completes < 4 min; blocks builds with CRITICAL CVEs or leaked keys; rollback executes in < 30s.",
+                achievable: "5 days × 3.5 hrs/day: CI tests/Gitleaks, Trivy SARIF gate, and Blue/Green automated rollback.",
+                relevant: "Identical security gates build and promote ML training containers and inference microservices.",
+                timeBound: "Completed in 5 days (Month 2, Week 7).",
+                emotion: "Exhilaration pushing a commit and watching automated security gates and zero-downtime deploys run hands-free.",
+                reviewed: "Link to passing & intentionally CVE-blocked GitHub Actions workflow runs."
+              },
+              subtasks: [
+                { text: "Add Gitleaks pre-build secret scanner", done: false },
+                { text: "Configure Trivy gate failing on CRITICAL CVEs", done: false },
+                { text: "Test automated rollback on simulated health-check failure", done: false }
+              ],
+              evidence: { url: "", metric: "", notes: "" }
+            },
+            {
+              id: "CAI-201",
+              phase: "Phase 2: IaC & Kubernetes (M3–4)",
+              timeline: "Month 3 • Week 9",
+              days: 5,
+              points: 8,
+              priority: "Critical",
+              status: "Backlog",
+              title: "Modular Terraform IaC, Remote State Locking & Checkov Policy Checks in 5 Days",
+              fact: "84% of enterprise cloud teams standardize on Terraform/OpenTofu. Manual console edits ('ClickOps') are banned in production platforms.",
+              smarter: {
+                specific: "Refactor VPC, IAM, and ALB stacks into reusable Terraform modules with S3 remote state, DynamoDB locking, tflint, and checkov policy-as-code.",
+                measurable: "terraform plan reports 0 drift (100% idempotent); checkov compliance > 95%; full environment spins up in < 6 minutes.",
+                achievable: "5 days × 3.5 hrs/day: Remote state backend, parameterized modules, checkov & drift testing.",
+                relevant: "You will provision GPU Kubernetes clusters and vector databases exclusively via Terraform.",
+                timeBound: "Completed in 5 days (Month 3, Week 9).",
+                emotion: "Superpower feeling—spinning up and tearing down an entire cloud datacenter with two CLI commands.",
+                reviewed: "GitHub repo with modular Terraform + checkov pass output."
+              },
+              subtasks: [
+                { text: "Bootstrap encrypted S3 backend + DynamoDB lock table", done: false },
+                { text: "Create reusable vpc, security, and compute modules", done: false },
+                { text: "Resolve all high/critical checkov findings", done: false }
+              ],
+              evidence: { url: "", metric: "", notes: "" }
+            },
+            {
+              id: "CAI-202",
+              phase: "Phase 2: IaC & Kubernetes (M3–4)",
+              timeline: "Month 3 • Week 10",
+              days: 4,
+              points: 5,
+              priority: "Critical",
+              status: "Backlog",
+              title: "Multi-Stage Distroless Containers & NVIDIA CUDA Runtime Images in 4 Days",
+              fact: "Bloated 4GB+ Docker images slow Kubernetes pod cold-starts by 3–5 minutes during autoscaling events. Multi-stage builds shrink images by 75%–90%.",
+              smarter: {
+                specific: "Build multi-stage Dockerfiles for FastAPI and PyTorch GPU inference using non-root UID 10001, BuildKit caching, and slim/distroless bases.",
+                measurable: "API image < 110 MB; runs as non-root; nvidia-smi executes inside GPU container; 0 high CVEs.",
+                achievable: "4 days × 3.5 hrs/day: Layer optimization, non-root hardening, and NVIDIA Container Toolkit setup.",
+                relevant: "Every ML training job and inference server runs inside OCI containers across GPU nodes.",
+                timeBound: "Completed in 4 days (Month 3, Week 10).",
+                emotion: "Precision engineering pride—minimal, fast-booting containers instead of fragile local environments.",
+                reviewed: "Push Dockerfiles + docker images size comparison + Trivy output."
+              },
+              subtasks: [
+                { text: "Shrink Python API container image below 110MB", done: false },
+                { text: "Enforce non-root UID and read-only root filesystem", done: false },
+                { text: "Verify CUDA GPU device passthrough inside container", done: false }
+              ],
+              evidence: { url: "", metric: "", notes: "" }
+            },
+            {
+              id: "CAI-203",
+              phase: "Phase 2: IaC & Kubernetes (M3–4)",
+              timeline: "Month 4 • Week 13",
+              days: 5,
+              points: 8,
+              priority: "Critical",
+              status: "Backlog",
+              title: "Production EKS Cluster with IRSA, Karpenter Spot Autoscaling & ArgoCD GitOps in 5 Days",
+              fact: "Karpenter provisions right-sized EC2/GPU nodes in ~40 seconds vs 4 minutes for Cluster Autoscaler, cutting Kubernetes compute spend by up to 45%.",
+              smarter: {
+                specific: "Provision EKS via Terraform with IRSA, Karpenter NodePools, and ArgoCD GitOps self-healing sync.",
+                measurable: "Pod spike triggers Karpenter node provisioning < 60s; manual kubectl delete self-heals via ArgoCD in < 15s.",
+                achievable: "5 days × 3.5 hrs/day: EKS Terraform, IRSA, Karpenter Spot fallback, and ArgoCD App-of-Apps.",
+                relevant: "Exact production platform hosting enterprise GPU pools for LLM training and inference.",
+                timeBound: "Completed in 5 days (Month 4, Week 13).",
+                emotion: "Operating as a true Cloud Platform Architect managing elastic self-healing clusters.",
+                reviewed: "Terraform EKS code + Karpenter scale-up logs + ArgoCD sync proof."
+              },
+              subtasks: [
+                { text: "Provision EKS control plane + IRSA via Terraform", done: false },
+                { text: "Deploy Karpenter NodePool with Spot consolidation", done: false },
+                { text: "Verify ArgoCD automatic self-heal after drift", done: false }
+              ],
+              evidence: { url: "", metric: "", notes: "" }
+            },
+            {
+              id: "CAI-301",
+              phase: "Phase 3: AI Training & LoRA (M5–6)",
+              timeline: "Month 5 • Week 17",
+              days: 5,
+              points: 8,
+              priority: "Critical",
+              status: "Backlog",
+              title: "PyTorch GPU Memory Profiling, BF16 Mixed Precision & MLflow Registry in 5 Days",
+              fact: "BF16 mixed precision + pinned-memory DataLoaders accelerate training throughput by 2.2x–3.5x while halving VRAM consumption.",
+              smarter: {
+                specific: "Build a modular PyTorch trainer with BF16 AMP, gradient accumulation, PyTorch Profiler trace analysis, and MLflow experiment/model registry.",
+                measurable: "GPU utilization > 85%; BF16 achieves >= 2.0x samples/sec over FP32; winning model registered with signature schema.",
+                achievable: "5 days × 3.5 hrs/day: Modular trainer, AMP & profiler bottleneck removal, MLflow tracking server.",
+                relevant: "Understanding exact GPU VRAM math separates AI engineers from notebook script runners.",
+                timeBound: "Completed in 5 days (Month 5, Week 17).",
+                emotion: "Breakthrough clarity watching GPU utilization peg near 90% with zero DataLoader starvation.",
+                reviewed: "GitHub repo + FP32 vs BF16 throughput & VRAM benchmark table."
+              },
+              subtasks: [
+                { text: "Implement deterministic PyTorch trainer with pin_memory", done: false },
+                { text: "Profile GPU trace and eliminate DataLoader I/O bottlenecks", done: false },
+                { text: "Log hyperparameter runs & promote model in MLflow", done: false }
+              ],
+              evidence: { url: "", metric: "", notes: "" }
+            },
+            {
+              id: "CAI-302",
+              phase: "Phase 3: AI Training & LoRA (M5–6)",
+              timeline: "Month 6 • Week 22",
+              days: 6,
+              points: 13,
+              priority: "Critical",
+              status: "Backlog",
+              title: "Distributed Multi-GPU Training (DDP/DeepSpeed) & Domain QLoRA Fine-Tuning in 6 Days",
+              fact: "QLoRA fine-tunes 8B parameter LLMs on a single 24GB GPU with < 1% trainable parameters while matching 16-bit task accuracy.",
+              smarter: {
+                specific: "Adapt trainer to torchrun DDP + DeepSpeed ZeRO-2, fine-tune an 8B open-weights LLM via 4-bit NF4 QLoRA, merge Safetensors, and run automated eval gates.",
+                measurable: ">= 1.82x 2-GPU scaling efficiency; domain eval accuracy improves >= 20% over base model; 100% JSON schema compliance.",
+                achievable: "6 days × 3.5 hrs/day: DDP/DeepSpeed setup, QLoRA SFTTrainer run, weight merging & automated eval suite.",
+                relevant: "Core enterprise AI workflow for specialized code, legal, or domain-expert models.",
+                timeBound: "Completed in 6 days (Month 6, Week 22).",
+                emotion: "Turning a general foundation model into your own specialized domain-expert AI system.",
+                reviewed: "Training loss curves, merged Safetensors artifact, and before/after eval report."
+              },
+              subtasks: [
+                { text: "Verify multi-GPU NCCL bandwidth & PyTorch DDP checkpointing", done: false },
+                { text: "Execute QLoRA (r=16, nf4) domain fine-tuning run", done: false },
+                { text: "Merge LoRA weights and run 200-sample automated eval harness", done: false }
+              ],
+              evidence: { url: "", metric: "", notes: "" }
+            },
+            {
+              id: "CAI-401",
+              phase: "Phase 4: Inference & GPU Scale (M7–8)",
+              timeline: "Month 7 • Week 26",
+              days: 6,
+              points: 13,
+              priority: "Critical",
+              status: "Backlog",
+              title: "AWQ/FP8 Quantization & High-Throughput vLLM Serving (PagedAttention) in 6 Days",
+              fact: "vLLM's PagedAttention + INT4 AWQ quantization delivers 14x–24x higher concurrent throughput while shrinking VRAM footprint by ~65%.",
+              smarter: {
+                specific: "Quantize fine-tuned 8B model to INT4-AWQ, deploy on vLLM with OpenAI-compatible SSE streaming & prefix caching, and benchmark at 50 concurrent users.",
+                measurable: "VRAM <= 5.8 GB; TTFT p95 < 250ms; ITL p95 < 35ms; aggregate throughput > 1,800 output tokens/sec.",
+                achievable: "6 days × 3.5 hrs/day: AutoAWQ calibration, vLLM engine tuning, and genai-perf concurrency load tests.",
+                relevant: "vLLM is the industry-standard engine powering production LLM APIs at scale.",
+                timeBound: "Completed in 6 days (Month 7, Week 26).",
+                emotion: "Thrill watching streaming tokens fly across 50 simultaneous sessions with sub-250ms latency.",
+                reviewed: "Publish BF16 vs AWQ matrix + genai-perf concurrency benchmark report."
+              },
+              subtasks: [
+                { text: "Quantize merged model to INT4-AWQ with < 1.5% accuracy delta", done: false },
+                { text: "Configure vLLM with PagedAttention & Automatic Prefix Caching", done: false },
+                { text: "Run 50-user concurrent benchmark measuring TTFT & tokens/sec", done: false }
+              ],
+              evidence: { url: "", metric: "", notes: "" }
+            },
+            {
+              id: "CAI-402",
+              phase: "Phase 4: Inference & GPU Scale (M7–8)",
+              timeline: "Month 8 • Week 30",
+              days: 6,
+              points: 13,
+              priority: "Critical",
+              status: "Backlog",
+              title: "KEDA GPU Queue Autoscaling, DCGM Telemetry & End-to-End Capstone in 6 Days",
+              fact: "Event-driven KEDA scaling on vLLM num_requests_waiting + Spot fallback cuts idle GPU cloud spend by 50%–70%.",
+              smarter: {
+                specific: "Deploy NVIDIA GPU Operator, KEDA ScaledObjects on vLLM queue depth, DCGM Grafana FinOps dashboards, and execute a 100-user chaos load drill.",
+                measurable: "Replicas scale 1→3 under load and scale-to-zero when idle; 0 dropped requests during Spot node termination drill.",
+                achievable: "6 days × 4 hrs/day: GPU Operator, KEDA Prometheus scaler, DCGM dashboards, and flagship architecture whitepaper.",
+                relevant: "Flagship portfolio centerpiece proving end-to-end Principal Cloud & AI Platform ownership.",
+                timeBound: "Completed in 6 days (Month 8, Week 30 — July 2027).",
+                emotion: "Unstoppable pride—you architected, trained, deployed, benchmarked, and scaled an enterprise AI platform end-to-end.",
+                reviewed: "Public flagship GitHub repo, Grafana DCGM dashboard JSON, and live chaos test demo."
+              },
+              subtasks: [
+                { text: "Configure KEDA ScaledObject on vLLM num_requests_waiting", done: false },
+                { text: "Build Grafana NVIDIA DCGM + $/1M tokens FinOps dashboard", done: false },
+                { text: "Execute 100-user load + Spot GPU node termination chaos drill", done: false }
+              ],
+              evidence: { url: "", metric: "", notes: "" }
+            }
+          ]
+        },
+
+        // ---------------------------------------------------------------------
+        // GOAL 2: DISTRIBUTED SYSTEMS & DATA-INTENSIVE ENGINEERING (3 MONTHS)
+        // ---------------------------------------------------------------------
+        {
+          id: "dist-systems-3m",
+          title: "Distributed Systems & High-Throughput Storage Engine",
+          category: "Systems & Distributed Engineering",
+          accentColor: "#0ea5e9",
+          timeframe: "3 Months • 12 Weeks",
+          startDate: "2026-12-15",
+          targetDate: "2027-03-15",
+          prefix: "SYS",
+          status: "Active",
+          outcome: "Design and implement a fault-tolerant, Raft-replicated LSM-tree key-value storage engine in Go/Rust sustaining 100k+ writes/sec.",
+          emotion: "Deep systems confidence—reasoning effortlessly about consensus, write-ahead logs, backpressure, and tail latency.",
+          phases: [
+            "Phase 1: Storage Engine & WAL (M1)",
+            "Phase 2: Raft Consensus & Replication (M2)",
+            "Phase 3: Jepsen Chaos & Benchmarking (M3)"
+          ],
+          auditChecks: {},
+          tickets: [
+            {
+              id: "SYS-101",
+              phase: "Phase 1: Storage Engine & WAL (M1)",
+              timeline: "Month 1 • Week 1",
+              days: 4,
+              points: 5,
+              priority: "Critical",
+              status: "Done",
+              title: "Append-Only Write-Ahead Log (WAL) with CRC32 Checksums & Crash Recovery in 4 Days",
+              fact: "Every production database (PostgreSQL, RocksDB, Kafka) relies on sequential fsynced WAL segments to guarantee durability without random disk seeks.",
+              smarter: {
+                specific: "Implement a segmented binary Write-Ahead Log with CRC32 framing, batch group-commit fsync, and deterministic crash replay.",
+                measurable: "Sustains > 180,000 sequential appends/sec on NVMe; recovers 100% committed records after simulated kill -9.",
+                achievable: "4 days × 3 hrs/day: Binary framing, group commit buffer, corruption detection, and crash tests.",
+                relevant: "Core durability primitive for all stateful distributed systems.",
+                timeBound: "Completed in 4 days (Week 1).",
+                emotion: "Satisfaction watching corrupted trailing bytes safely truncate while preserving every committed write.",
+                reviewed: "GitHub commit + benchmark throughput & kill -9 recovery test log."
+              },
+              subtasks: [
+                { text: "Implement binary record encoding with CRC32 checksum", done: true },
+                { text: "Add segment rotation at 64MB and crash replay recovery", done: true }
+              ],
+              evidence: {
+                url: "https://github.com/systems-lab/raft-lsm-kv/tree/main/wal",
+                metric: "214,000 ops/sec | 0 data loss across 50 kill -9 fault injections",
+                notes: "Group commit batching cut fsync syscall overhead by 82%."
+              }
+            },
+            {
+              id: "SYS-102",
+              phase: "Phase 1: Storage Engine & WAL (M1)",
+              timeline: "Month 1 • Week 2",
+              days: 5,
+              points: 8,
+              priority: "High",
+              status: "In Progress",
+              title: "MemTable SkipList, SSTable Compaction & Bloom Filters in 5 Days",
+              fact: "Bloom filters eliminate ~95% of unnecessary disk reads for non-existent keys in LSM-tree storage engines like RocksDB and Cassandra.",
+              smarter: {
+                specific: "Build an in-memory SkipList MemTable flushing to immutable sorted SSTables with 10-bit/key Bloom filters and leveled compaction.",
+                measurable: "False-positive Bloom rate < 1.2%; p99 point-lookup latency < 1.5ms across 10M keys.",
+                achievable: "5 days × 3 hrs/day: SkipList, SSTable block index, Bloom filter, and background compaction.",
+                relevant: "Powers modern vector databases, time-series stores, and cloud metadata engines.",
+                timeBound: "Completed in 5 days (Week 2).",
+                emotion: "Mastery over disk I/O amplification and memory-to-disk data structures.",
+                reviewed: "Benchmark chart comparing read latency with and without Bloom filters."
+              },
+              subtasks: [
+                { text: "Build lock-free/concurrent SkipList MemTable", done: true },
+                { text: "Implement SSTable writer with sparse index & Bloom filter", done: false },
+                { text: "Verify background compaction reduces space amplification", done: false }
+              ],
+              evidence: { url: "", metric: "", notes: "" }
+            },
+            {
+              id: "SYS-201",
+              phase: "Phase 2: Raft Consensus & Replication (M2)",
+              timeline: "Month 2 • Week 5",
+              days: 6,
+              points: 13,
+              priority: "Critical",
+              status: "Ready",
+              title: "Raft Leader Election, Log Replication & Split-Brain Prevention in 6 Days",
+              fact: "etcd (Kubernetes' brain), CockroachDB, and TiKV all depend on Raft consensus to maintain linearizable state across node failures.",
+              smarter: {
+                specific: "Implement Raft randomized election timers, RequestVote/AppendEntries gRPC handlers, and majority commit index advancement across a 5-node cluster.",
+                measurable: "Leader failover completes < 450ms after leader crash; 0 split-brain divergent commits under network partition.",
+                achievable: "6 days × 3.5 hrs/day: State machine transitions, gRPC transport, and partition unit tests.",
+                relevant: "Directly explains how Kubernetes etcd maintains cluster consistency.",
+                timeBound: "Completed in 6 days (Week 5).",
+                emotion: "Deep pride watching a 5-node cluster elect a new leader automatically in milliseconds.",
+                reviewed: "5-node cluster election & partition recovery test suite."
+              },
+              subtasks: [
+                { text: "Implement Follower/Candidate/Leader state machine", done: false },
+                { text: "Wire gRPC AppendEntries heartbeat & log replication", done: false },
+                { text: "Verify safety under asymmetric network partition", done: false }
+              ],
+              evidence: { url: "", metric: "", notes: "" }
+            },
+            {
+              id: "SYS-301",
+              phase: "Phase 3: Jepsen Chaos & Benchmarking (M3)",
+              timeline: "Month 3 • Week 11",
+              days: 5,
+              points: 8,
+              priority: "Critical",
+              status: "Backlog",
+              title: "Linearizability Verification (Porcupine) & Chaos Fault-Injection Suite in 5 Days",
+              fact: "Distributed consensus bugs hide in rare interleavings of packet drops, clock skew, and process pauses—caught only by model checkers.",
+              smarter: {
+                specific: "Run concurrent client histories against your 5-node cluster while injecting iptables packet loss and SIGSTOP pauses, verifying histories with Porcupine.",
+                measurable: "100% linearizable history pass across 20 chaos runs; sustained > 45k replicated writes/sec.",
+                achievable: "5 days × 3 hrs/day: Chaos harness, history recorder, and Porcupine linearizability checker.",
+                relevant: "Gold-standard verification for distributed database engineering.",
+                timeBound: "Completed in 5 days (Week 11).",
+                emotion: "Mathematical certainty that your distributed storage engine never corrupts state.",
+                reviewed: "Porcupine verification logs + throughput/latency flamegraph."
+              },
+              subtasks: [
+                { text: "Build chaos controller injecting iptables partitions & SIGSTOP", done: false },
+                { text: "Verify 10,000 concurrent operations with linearizability checker", done: false }
+              ],
+              evidence: { url: "", metric: "", notes: "" }
+            }
+          ]
+        },
+
+        // ---------------------------------------------------------------------
+        // GOAL 3: LOW-LATENCY ALGORITHMIC EXECUTION & RISK ENGINE (4 MONTHS)
+        // ---------------------------------------------------------------------
+        {
+          id: "quant-exec-4m",
+          title: "Low-Latency Market Data & Algorithmic Risk Engine",
+          category: "Quantitative & Low-Latency Trading",
+          accentColor: "#10b981",
+          timeframe: "4 Months • 16 Weeks",
+          startDate: "2027-01-10",
+          targetDate: "2027-05-10",
+          prefix: "QNT",
+          status: "Planning",
+          outcome: "Build a deterministic tick-to-trade market data normalizer, lock-free order book, and pre-trade risk gateway with sub-millisecond p99 latency.",
+          emotion: "Surgical precision—engineering zero-allocation hot paths where every microsecond and risk invariant is accounted for.",
+          phases: [
+            "Phase 1: Lock-Free Order Book & Feed (M1–2)",
+            "Phase 2: Event-Driven Backtester & Risk (M3)",
+            "Phase 3: Cloud Deployment & Telemetry (M4)"
+          ],
+          auditChecks: {},
+          tickets: [
+            {
+              id: "QNT-101",
+              phase: "Phase 1: Lock-Free Order Book & Feed (M1–2)",
+              timeline: "Month 1 • Week 1",
+              days: 4,
+              points: 8,
+              priority: "Critical",
+              status: "Ready",
+              title: "L3 Limit Order Book & Ring-Buffer Feed Handler in 4 Days",
+              fact: "Garbage collection pauses and heap allocations on the critical tick path cause multi-millisecond latency spikes.",
+              smarter: {
+                specific: "Implement an L3 Limit Order Book (add/modify/cancel/match) fed by a pre-allocated SPSC ring buffer parsing WebSocket FIX/JSON ticks.",
+                measurable: "p99 order-book update latency < 15 microseconds; 0 heap allocations in the hot matching loop.",
+                achievable: "4 days × 3 hrs/day: Ring buffer, price-level trees, and microbenchmark harness.",
+                relevant: "Core microstructure component for real-time trading and telemetry pipelines.",
+                timeBound: "Completed in 4 days (Week 1).",
+                emotion: "Total control over CPU cache locality and deterministic microsecond execution.",
+                reviewed: "HDRHistogram latency distribution report + unit tests."
+              },
+              subtasks: [
+                { text: "Implement lock-free SPSC ring buffer for tick ingestion", done: false },
+                { text: "Build price-time priority matching engine with unit tests", done: false }
+              ],
+              evidence: { url: "", metric: "", notes: "" }
+            },
+            {
+              id: "QNT-201",
+              phase: "Phase 2: Event-Driven Backtester & Risk (M3)",
+              timeline: "Month 3 • Week 9",
+              days: 5,
+              points: 8,
+              priority: "Critical",
+              status: "Backlog",
+              title: "Pre-Trade Risk Firewall & Deterministic Tick Replay Engine in 5 Days",
+              fact: "Automated pre-trade fat-finger checks (max notional, drawdown kill-switch, order rate limits) are mandatory circuit breakers.",
+              smarter: {
+                specific: "Build a deterministic tick replay simulator coupled with an inline pre-trade risk firewall enforcing max position, slippage cap, and automated drawdown kill-switch.",
+                measurable: "Risk check adds < 5 microseconds overhead; 100% deterministic replay parity; kill-switch trips within 1 tick of drawdown breach.",
+                achievable: "5 days × 3 hrs/day: Tick replayer, risk rules engine, and breach chaos tests.",
+                relevant: "Eliminates look-ahead bias and enforces strict capital protection invariants.",
+                timeBound: "Completed in 5 days (Week 9).",
+                emotion: "Disciplined engineering mindset—never deploying automated execution without hard circuit breakers.",
+                reviewed: "Commit risk test suite proving automatic kill-switch activation."
+              },
+              subtasks: [
+                { text: "Implement max-order-size, rate-limit, and max-drawdown checks", done: false },
+                { text: "Verify identical strategy PnL across 5 consecutive deterministic replays", done: false }
+              ],
+              evidence: { url: "", metric: "", notes: "" }
+            },
+            {
+              id: "QNT-301",
+              phase: "Phase 3: Cloud Deployment & Telemetry (M4)",
+              timeline: "Month 4 • Week 14",
+              days: 4,
+              points: 5,
+              priority: "High",
+              status: "Backlog",
+              title: "Containerized Execution Engine with Prometheus Tick-to-Trade Histograms in 4 Days",
+              fact: "Monitoring p50 hides tail spikes; financial and real-time systems alert on p99 and p99.9 tick-to-trade latency.",
+              smarter: {
+                specific: "Containerize the execution & risk engine, expose high-resolution latency histograms to Prometheus/Grafana, and run a 24-hour paper-trading soak test.",
+                measurable: "24-hour soak test with 0 memory leaks, 0 unhandled exceptions, and p99 tick-to-trade < 850 microseconds.",
+                achievable: "4 days × 3 hrs/day: Docker packaging, Grafana latency dashboard, and 24h soak run.",
+                relevant: "Bridges low-latency systems code with cloud-native SRE observability.",
+                timeBound: "Completed in 4 days (Week 14).",
+                emotion: "Confidence watching real-time latency histograms remain flat over a 24-hour live feed soak.",
+                reviewed: "Grafana 24h latency & memory stability screenshot + GitHub repo."
+              },
+              subtasks: [
+                { text: "Instrument HDRHistogram metrics exported to Prometheus", done: false },
+                { text: "Complete 24-hour paper-trading stability soak test", done: false }
+              ],
+              evidence: { url: "", metric: "", notes: "" }
+            }
+          ]
+        }
+      ]
+    };
+
+    const WEEKLY_AUDIT_CHECKLIST = [
+      { id: "w-1", text: "Every ticket moved to 'Done' has a verifiable GitHub commit, config file, or benchmark output logged." },
+      { id: "w-2", text: "Zero manual 'ClickOps' or untracked configuration drift left outside version control." },
+      { id: "w-3", text: "Measured quantitative KPIs (latency, throughput, VRAM, or test coverage) recorded in the Evidence Log." },
+      { id: "w-4", text: "Cloud resources / GPU instances audited and terminated to stay within zero/target budget." },
+      { id: "w-5", text: "Next week's 1–2 SMARTER tickets pulled into 'Ready for Sprint' with clear daily deep-work blocks." },
+      { id: "w-6", text: "Documented a brief retrospective note on the biggest technical bottleneck solved this week." }
+    ];
+
+    /* =========================================================================
+       2. STATE PERSISTENCE & HASH ROUTER (#goals vs #tracker/<goalId>)
+       ========================================================================= */
+    let portfolio = { goals: [] };
+    let activeGoalId = null;
+    let activeTrackerTab = "kanban";
+    let activeTicketId = null;
+    let draggedTicketId = null;
+
+    function loadPortfolio() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && Array.isArray(parsed.goals) && parsed.goals.length > 0) {
+            portfolio = parsed;
+            return;
+          }
+        }
+      } catch (e) {
+        console.warn("Failed to parse saved portfolio, loading defaults.", e);
+      }
+      portfolio = JSON.parse(JSON.stringify(DEFAULT_PORTFOLIO));
+      savePortfolio();
+    }
+
+    function savePortfolio() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(portfolio));
+      } catch (e) {
+        console.warn("LocalStorage save error:", e);
+      }
+    }
+
+    function getActiveGoal() {
+      return portfolio.goals.find(g => g.id === activeGoalId) || null;
+    }
+
+    // Main Hash Router: handles #goals and #tracker/<goalId>
+    function handleRoute() {
+      const hash = window.location.hash || "#goals";
+      if (hash.startsWith("#tracker/")) {
+        const goalId = decodeURIComponent(hash.replace("#tracker/", "").split("?")[0]);
+        const goal = portfolio.goals.find(g => g.id === goalId);
+        if (goal) {
+          activeGoalId = goal.id;
+          renderTrackerShell(goal);
+          return;
+        }
+      }
+      // Default to Master Goals Dashboard
+      activeGoalId = null;
+      if (window.location.hash !== "#goals") {
+        history.replaceState(null, "", "#goals");
+      }
+      renderGoalsShell();
+    }
+
+    function navigateToGoals() {
+      window.location.hash = "#goals";
+    }
+
+    function navigateToGoalTracker(goalId) {
+      activeTrackerTab = "kanban";
+      window.location.hash = "#tracker/" + encodeURIComponent(goalId);
+    }
+
+    window.addEventListener("hashchange", handleRoute);
+
+    /* =========================================================================
+       3. VIEW 1: MASTER GOALS DASHBOARD RENDERING
+       ========================================================================= */
+    function renderGoalsShell() {
+      document.getElementById("view-goals").classList.remove("hidden");
+      document.getElementById("view-tracker").classList.add("hidden");
+
+      // Header Left: Portfolio Brand
+      document.getElementById("header-left-cluster").innerHTML = `
+        <div class="brand-logo">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>
+        </div>
+        <div>
+          <div style="display: flex; align-items: center; gap: 0.45rem;">
+            <span class="pill pill-accent mono">SMARTER OS</span>
+            <span style="font-size: 0.98rem; font-weight: 800;">Goal Command Center & Jira Kanban Portfolio</span>
+          </div>
+          <p style="font-size: 0.74rem; color: var(--text-secondary);">Click any goal card to launch its dedicated SMARTER Jira Kanban board & telemetry tracker</p>
+        </div>
+      `;
+
+      // Header Right: + Create New Goal, Theme, Reset
+      document.getElementById("header-right-actions").innerHTML = `
+        <button class="btn btn-primary" onclick="openCreateGoalModal()">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          Create New Goal
+        </button>
+        <button class="btn btn-icon" onclick="toggleTheme()" title="Toggle Light/Dark Mode">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/></svg>
+        </button>
+        <button class="btn btn-icon" onclick="confirmResetAll()" title="Reset Portfolio to Default">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></svg>
+        </button>
+      `;
+
+      renderPortfolioKPIs();
+      renderGoalsDashboard();
+    }
+
+    function renderPortfolioKPIs() {
+      const totalGoals = portfolio.goals.length;
+      const allTickets = portfolio.goals.flatMap(g => g.tickets || []);
+      const doneTickets = allTickets.filter(t => t.status === "Done");
+      const inProgressTickets = allTickets.filter(t => t.status === "In Progress" || t.status === "In Review");
+      const evidenceCount = allTickets.filter(t => t.evidence && (t.evidence.url || t.evidence.metric || t.evidence.notes)).length;
+      const pct = allTickets.length ? Math.round((doneTickets.length / allTickets.length) * 100) : 0;
+
+      document.getElementById("kpi-strip-container").innerHTML = `
+        <div class="kpi-chip">
+          <div>
+            <div class="kpi-chip-label">PORTFOLIO GOALS</div>
+            <div class="kpi-chip-val">${totalGoals} Tracked</div>
+          </div>
+          <span class="pill pill-accent mono">ACTIVE</span>
+        </div>
+        <div class="kpi-chip">
+          <div>
+            <div class="kpi-chip-label">OVERALL MILESTONE COMPLETION</div>
+            <div class="kpi-chip-val">${pct}% (${doneTickets.length}/${allTickets.length})</div>
+          </div>
+          <span class="pill pill-success mono">VERIFIED</span>
+        </div>
+        <div class="kpi-chip">
+          <div>
+            <div class="kpi-chip-label">ACTIVE IN-PROGRESS WIP</div>
+            <div class="kpi-chip-val">${inProgressTickets.length} Tickets</div>
+          </div>
+          <span class="pill pill-warn mono">SPRINT</span>
+        </div>
+        <div class="kpi-chip">
+          <div>
+            <div class="kpi-chip-label">EMPIRICAL EVIDENCE LOGGED</div>
+            <div class="kpi-chip-val">${evidenceCount} Artifacts</div>
+          </div>
+          <span class="pill mono">PROOFS</span>
+        </div>
+      `;
+    }
+
+    function renderGoalsDashboard() {
+      const search = (document.getElementById("goal-search")?.value || "").toLowerCase().trim();
+      const statusFilter = document.getElementById("goal-filter-status")?.value || "ALL";
+      const sortMode = document.getElementById("goal-sort")?.value || "default";
+
+      let list = portfolio.goals.map(g => {
+        const tks = g.tickets || [];
+        const done = tks.filter(t => t.status === "Done").length;
+        const pct = tks.length ? Math.round((done / tks.length) * 100) : 0;
+        const computedStatus = pct === 100 && tks.length > 0 ? "Completed" : (g.status || "Active");
+        return { ...g, _pct: pct, _done: done, _total: tks.length, _computedStatus: computedStatus };
+      });
+
+      list = list.filter(g => {
+        if (statusFilter !== "ALL" && g._computedStatus !== statusFilter) return false;
+        if (search) {
+          const hay = `${g.title} ${g.category} ${g.outcome} ${g.timeframe} ${g.prefix}`.toLowerCase();
+          if (!hay.includes(search)) return false;
+        }
+        return true;
+      });
+
+      if (sortMode === "progress-desc") list.sort((a, b) => b._pct - a._pct);
+      if (sortMode === "progress-asc") list.sort((a, b) => a._pct - b._pct);
+      if (sortMode === "tickets-desc") list.sort((a, b) => b._total - a._total);
+
+      const grid = document.getElementById("goals-grid");
+      if (list.length === 0) {
+        grid.innerHTML = `
+          <div class="panel" style="grid-column: 1 / -1; text-align: center; padding: 3rem 1.5rem;">
+            <h3 style="font-size: 1.05rem; font-weight: 800;">No Matching Goals Found</h3>
+            <p style="font-size: 0.82rem; color: var(--text-secondary); margin: 0.4rem 0 1rem;">Create a new SMARTER Goal or clear your active search filters.</p>
+            <button class="btn btn-primary" onclick="openCreateGoalModal()">+ Create New Goal</button>
+          </div>
+        `;
+        return;
+      }
+
+      grid.innerHTML = list.map(g => {
+        const tks = g.tickets || [];
+        const total = Math.max(tks.length, 1);
+        const cDone = tks.filter(t => t.status === "Done").length;
+        const cRev = tks.filter(t => t.status === "In Review").length;
+        const cProg = tks.filter(t => t.status === "In Progress").length;
+        const cReady = tks.filter(t => t.status === "Ready").length;
+        const cBack = tks.filter(t => t.status === "Backlog").length;
+        const evCount = tks.filter(t => t.evidence && (t.evidence.url || t.evidence.metric || t.evidence.notes)).length;
+
+        const nextTicket = tks.find(t => t.status === "In Progress") || tks.find(t => t.status === "Ready") || tks.find(t => t.status !== "Done");
+
+        const statusClass = g._computedStatus === "Completed" ? "pill-success" : (g._computedStatus === "Active" ? "pill-accent" : "pill-warn");
+
+        return `
+          <article class="goal-card" onclick="navigateToGoalTracker('${g.id}')">
+            <div class="goal-card-accent" style="background: ${g.accentColor || '#6366f1'};"></div>
+            <div>
+              <div class="goal-card-top">
+                <span class="pill">${escapeHtml(g.category)}</span>
+                <div style="display: flex; align-items: center; gap: 0.35rem;">
+                  <span class="pill mono">${escapeHtml(g.timeframe)}</span>
+                  <span class="pill ${statusClass}">${escapeHtml(g._computedStatus)}</span>
+                </div>
+              </div>
+
+              <h2 class="goal-title">${escapeHtml(g.title)}</h2>
+              <p class="goal-outcome">${escapeHtml(g.outcome)}</p>
+
+              <div class="goal-emotion-quote">
+                “${escapeHtml(g.emotion)}”
+              </div>
+            </div>
+
+            <div style="display: flex; flex-direction: column; gap: 0.75rem;">
+              <!-- Segmented Kanban Distribution Progress -->
+              <div>
+                <div class="progress-header">
+                  <span style="font-weight: 700; color: var(--text-secondary);">Milestone Progress</span>
+                  <span class="mono" style="font-weight: 800; color: var(--accent-primary);">${g._pct}% (${cDone}/${tks.length})</span>
+                </div>
+                <div class="segmented-bar" title="Done: ${cDone} | Review: ${cRev} | In Progress: ${cProg} | Ready: ${cReady} | Backlog: ${cBack}">
+                  ${cDone ? `<div class="seg-done" style="width: ${(cDone / total) * 100}%"></div>` : ""}
+                  ${cRev ? `<div class="seg-review" style="width: ${(cRev / total) * 100}%"></div>` : ""}
+                  ${cProg ? `<div class="seg-progress" style="width: ${(cProg / total) * 100}%"></div>` : ""}
+                  ${cReady ? `<div class="seg-ready" style="width: ${(cReady / total) * 100}%"></div>` : ""}
+                  ${cBack ? `<div class="seg-backlog" style="width: ${(cBack / total) * 100}%"></div>` : ""}
+                </div>
+              </div>
+
+              <!-- Next Up Active Milestone -->
+              <div class="next-up-box">
+                <div style="display: flex; justify-content: space-between; font-size: 0.68rem; color: var(--text-muted); margin-bottom: 0.2rem;">
+                  <span style="font-weight: 700; text-transform: uppercase;">${nextTicket ? `Next Up (${nextTicket.status})` : "All Milestones Completed"}</span>
+                  <span class="mono">${evCount} Evidence Logs</span>
+                </div>
+                <div style="font-weight: 600; color: var(--text-primary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">
+                  ${nextTicket ? `<span class="mono" style="color: var(--accent-primary);">${nextTicket.id}:</span> ${escapeHtml(nextTicket.title)}` : "100% of SMARTER milestones verified!"}
+                </div>
+              </div>
+
+              <!-- Action Footer -->
+              <div class="goal-card-footer" onclick="event.stopPropagation()">
+                <div style="display: flex; gap: 0.35rem;">
+                  <button class="btn btn-icon" title="Export Single Goal JSON" onclick="exportSingleGoalJSON('${g.id}')">
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                  </button>
+                  <button class="btn btn-danger btn-icon" title="Delete Goal" onclick="confirmDeleteGoal('${g.id}')">
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></svg>
+                  </button>
+                </div>
+                <button class="btn btn-primary" onclick="navigateToGoalTracker('${g.id}')">
+                  Open Jira Kanban →
+                </button>
+              </div>
+            </div>
+          </article>
+        `;
+      }).join("");
+    }
+
+    /* =========================================================================
+       4. VIEW 2: GOAL-SPECIFIC SMARTER JIRA KANBAN TRACKER
+       ========================================================================= */
+    function renderTrackerShell(goal) {
+      document.getElementById("view-goals").classList.add("hidden");
+      document.getElementById("view-tracker").classList.remove("hidden");
+
+      // Persistent Breadcrumb Header (← All Goals / [Goal Title])
+      document.getElementById("header-left-cluster").innerHTML = `
+        <button class="breadcrumb-link" onclick="navigateToGoals()">
+          ← All Goals
+        </button>
+        <span style="color: var(--text-muted);">/</span>
+        <div style="min-width: 0;">
+          <div class="breadcrumb-bar">
+            <span class="pill pill-accent mono">${escapeHtml(goal.prefix)}</span>
+            <span style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 520px;">${escapeHtml(goal.title)}</span>
+          </div>
+          <p style="font-size: 0.72rem; color: var(--text-secondary);">${escapeHtml(goal.timeframe)} • Start: ${escapeHtml(goal.startDate)} • ${escapeHtml(goal.category)}</p>
+        </div>
+      `;
+
+      // Tracker Header Actions: + Create Ticket, Theme
+      document.getElementById("header-right-actions").innerHTML = `
+        <button class="btn btn-primary" onclick="openCreateTicketModal()">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          Create Ticket
+        </button>
+        <button class="btn btn-icon" onclick="toggleTheme()" title="Toggle Light/Dark Mode">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/></svg>
+        </button>
+      `;
+
+      // Populate phase filter dropdown for this specific goal
+      const phaseSelect = document.getElementById("ticket-filter-phase");
+      const uniquePhases = [...new Set([...(goal.phases || []), ...(goal.tickets || []).map(t => t.phase)])];
+      phaseSelect.innerHTML = `<option value="ALL">All Phases / Epics</option>` +
+        uniquePhases.map(p => `<option value="${escapeHtml(p)}">${escapeHtml(p)}</option>`).join("");
+
+      renderGoalKPIs(goal);
+      switchTrackerTab(activeTrackerTab);
+    }
+
+    function renderGoalKPIs(goal) {
+      const tks = goal.tickets || [];
+      const done = tks.filter(t => t.status === "Done");
+      const wip = tks.filter(t => t.status === "In Progress" || t.status === "In Review");
+      const totalDays = tks.reduce((acc, t) => acc + (Number(t.days) || 0), 0);
+      const doneDays = done.reduce((acc, t) => acc + (Number(t.days) || 0), 0);
+      const evCount = tks.filter(t => t.evidence && (t.evidence.url || t.evidence.metric || t.evidence.notes)).length;
+      const pct = tks.length ? Math.round((done.length / tks.length) * 100) : 0;
+
+      document.getElementById("kpi-strip-container").innerHTML = `
+        <div class="kpi-chip">
+          <div>
+            <div class="kpi-chip-label">GOAL COMPLETION</div>
+            <div class="kpi-chip-val">${pct}% (${done.length}/${tks.length})</div>
+          </div>
+          <span class="pill pill-success mono">DONE</span>
+        </div>
+        <div class="kpi-chip">
+          <div>
+            <div class="kpi-chip-label">ACTIVE SPRINT WIP</div>
+            <div class="kpi-chip-val">${wip.length} Tickets</div>
+          </div>
+          <span class="pill pill-warn mono">IN FLIGHT</span>
+        </div>
+        <div class="kpi-chip">
+          <div>
+            <div class="kpi-chip-label">TIME-BOXED SPRINT DAYS</div>
+            <div class="kpi-chip-val">${doneDays} / ${totalDays} Days</div>
+          </div>
+          <span class="pill pill-accent mono">${Math.round(doneDays * 3.5)} HRS</span>
+        </div>
+        <div class="kpi-chip">
+          <div>
+            <div class="kpi-chip-label">VERIFIED EVIDENCE LOGS</div>
+            <div class="kpi-chip-val">${evCount} / ${tks.length}</div>
+          </div>
+          <span class="pill mono">PROOFS</span>
+        </div>
+      `;
+    }
+
+    function switchTrackerTab(tabName) {
+      activeTrackerTab = tabName;
+      ["kanban", "roadmap", "telemetry", "audit"].forEach(t => {
+        document.getElementById("subview-" + t).classList.toggle("hidden", t !== tabName);
+        document.getElementById("tab-" + t).classList.toggle("active", t === tabName);
+      });
+      document.getElementById("kanban-filter-bar").classList.toggle("hidden", tabName !== "kanban");
+
+      const goal = getActiveGoal();
+      if (!goal) return;
+      if (tabName === "kanban") renderKanbanBoard();
+      if (tabName === "roadmap") renderTrackerRoadmap(goal);
+      if (tabName === "telemetry") renderTrackerTelemetry(goal);
+      if (tabName === "audit") renderTrackerAudit(goal);
+    }
+
+    function renderKanbanBoard() {
+      const goal = getActiveGoal();
+      if (!goal) return;
+
+      const search = (document.getElementById("ticket-search")?.value || "").toLowerCase().trim();
+      const phaseFilter = document.getElementById("ticket-filter-phase")?.value || "ALL";
+      const priorityFilter = document.getElementById("ticket-filter-priority")?.value || "ALL";
+
+      const statuses = ["Backlog", "Ready", "In Progress", "In Review", "Done"];
+
+      statuses.forEach(status => {
+        const listEl = document.getElementById("col-list-" + status);
+        const countEl = document.getElementById("col-count-" + status);
+        if (!listEl) return;
+
+        const filtered = (goal.tickets || []).filter(t => {
+          if (t.status !== status) return false;
+          if (phaseFilter !== "ALL" && t.phase !== phaseFilter) return false;
+          if (priorityFilter !== "ALL" && t.priority !== priorityFilter) return false;
+          if (search) {
+            const hay = `${t.id} ${t.title} ${t.smarter.specific} ${t.smarter.measurable} ${t.phase}`.toLowerCase();
+            if (!hay.includes(search)) return false;
+          }
+          return true;
+        });
+
+        countEl.textContent = filtered.length;
+
+        if (filtered.length === 0) {
+          listEl.innerHTML = `
+            <div style="border: 1px dashed var(--border-strong); border-radius: var(--radius-md); padding: 1.5rem 0.75rem; text-align: center; font-size: 0.74rem; color: var(--text-muted);">
+              Drop ticket here
+            </div>
+          `;
+          return;
+        }
+
+        listEl.innerHTML = filtered.map(t => {
+          const subs = t.subtasks || [];
+          const doneSubs = subs.filter(s => s.done).length;
+          const hasEv = Boolean(t.evidence && (t.evidence.url || t.evidence.metric || t.evidence.notes));
+          const prioBadge = t.priority === "Critical" ? "color: var(--danger);" : (t.priority === "High" ? "color: var(--status-progress);" : "color: var(--status-ready);");
+
+          return `
+            <article class="ticket-card"
+              draggable="true"
+              ondragstart="onDragStart(event, '${t.id}')"
+              ondragend="onDragEnd(event)"
+              onclick="openTicketDetail('${t.id}')">
+              <div style="display: flex; justify-content: space-between; align-items: center; gap: 0.35rem;">
+                <span class="pill" style="font-size: 0.65rem; max-width: 165px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">${escapeHtml(t.phase)}</span>
+                <span class="pill mono" style="font-size: 0.66rem;">${t.days}d</span>
+              </div>
+
+              <div class="ticket-title">${escapeHtml(t.title)}</div>
+
+              <div class="ticket-kpi">
+                <strong class="mono" style="color: var(--accent-primary);">KPI:</strong> ${escapeHtml(t.smarter.measurable)}
+              </div>
+
+              <div class="ticket-footer">
+                <div style="display: flex; align-items: center; gap: 0.4rem;">
+                  <span style="${prioBadge} font-weight: 800;">▲</span>
+                  <span class="mono" style="font-weight: 700; color: var(--text-secondary);">${escapeHtml(t.id)}</span>
+                  ${hasEv ? `<span title="Empirical Evidence Logged" style="color: var(--status-done); font-weight: 800;">✓ Proof</span>` : ""}
+                </div>
+                <div style="display: flex; align-items: center; gap: 0.45rem;">
+                  ${subs.length ? `<span class="mono">${doneSubs}/${subs.length}</span>` : ""}
+                  <span class="pill mono" style="font-size: 0.65rem; padding: 0.1rem 0.4rem;">${t.points}p</span>
+                </div>
+              </div>
+            </article>
+          `;
+        }).join("");
+      });
+    }
+
+    // Drag-and-Drop Handlers (Distinguished cleanly from click)
+    function onDragStart(e, ticketId) {
+      draggedTicketId = ticketId;
+      e.currentTarget.classList.add("dragging");
+      e.dataTransfer.effectAllowed = "move";
+    }
+
+    function onDragEnd(e) {
+      e.currentTarget.classList.remove("dragging");
+      document.querySelectorAll(".kanban-col").forEach(col => col.classList.remove("drag-over"));
+    }
+
+    function onDragOver(e) {
+      e.preventDefault();
+      e.currentTarget.classList.add("drag-over");
+    }
+
+    function onDragLeave(e) {
+      e.currentTarget.classList.remove("drag-over");
+    }
+
+    function onDrop(e, newStatus) {
+      e.preventDefault();
+      e.currentTarget.classList.remove("drag-over");
+      const goal = getActiveGoal();
+      if (!goal || !draggedTicketId) return;
+
+      const ticket = goal.tickets.find(t => t.id === draggedTicketId);
+      if (ticket && ticket.status !== newStatus) {
+        ticket.status = newStatus;
+        savePortfolio();
+        renderGoalKPIs(goal);
+        renderKanbanBoard();
+        showToast(`Moved ${ticket.id} → ${newStatus}`);
+      }
+      draggedTicketId = null;
+    }
+
+    /* =========================================================================
+       5. TRACKER SUB-VIEWS: ROADMAP, TELEMETRY & WEEKLY AUDIT
+       ========================================================================= */
+    function renderTrackerRoadmap(goal) {
+      const container = document.getElementById("tracker-roadmap-container");
+      const phases = [...new Set([...(goal.phases || []), ...(goal.tickets || []).map(t => t.phase)])];
+
+      container.innerHTML = `
+        <div style="margin-bottom: 1.35rem; padding-bottom: 1rem; border-bottom: 1px solid var(--border-subtle);">
+          <span class="pill pill-accent mono">${escapeHtml(goal.timeframe)}</span>
+          <h2 style="font-size: 1.2rem; font-weight: 800; margin-top: 0.35rem;">${escapeHtml(goal.title)} — Master Execution Roadmap</h2>
+          <p style="font-size: 0.82rem; color: var(--text-secondary); margin-top: 0.25rem;">${escapeHtml(goal.outcome)}</p>
+        </div>
+        ${phases.map(phase => {
+          const pTickets = (goal.tickets || []).filter(t => t.phase === phase);
+          const done = pTickets.filter(t => t.status === "Done").length;
+          const days = pTickets.reduce((s, t) => s + (Number(t.days) || 0), 0);
+          return `
+            <div class="phase-block">
+              <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.5rem;">
+                <h3 style="font-size: 1rem; font-weight: 800;">${escapeHtml(phase)}</h3>
+                <div style="display: flex; gap: 0.4rem;">
+                  <span class="pill mono">${days} Sprint Days</span>
+                  <span class="pill pill-success mono">${done}/${pTickets.length} Done</span>
+                </div>
+              </div>
+              <div class="phase-tickets-grid">
+                ${pTickets.map(t => `
+                  <div class="ticket-card" onclick="openTicketDetail('${t.id}')">
+                    <div style="display: flex; justify-content: space-between; align-items: center;">
+                      <span class="mono" style="font-size: 0.74rem; font-weight: 800; color: var(--accent-primary);">${escapeHtml(t.id)} • ${escapeHtml(t.timeline || "")}</span>
+                      <span class="pill ${t.status === 'Done' ? 'pill-success' : ''}">${t.status}</span>
+                    </div>
+                    <div class="ticket-title">${escapeHtml(t.title)}</div>
+                    <p style="font-size: 0.74rem; color: var(--text-secondary);"><strong>Measurable:</strong> ${escapeHtml(t.smarter.measurable)}</p>
+                    <div style="font-size: 0.7rem; color: var(--accent-primary); font-weight: 700;">Time-bound: ${t.days} Days • Inspect SMARTER →</div>
+                  </div>
+                `).join("")}
+              </div>
+            </div>
+          `;
+        }).join("")}
+      `;
+    }
+
+    function renderTrackerTelemetry(goal) {
+      const container = document.getElementById("tracker-telemetry-container");
+      const tks = goal.tickets || [];
+      const done = tks.filter(t => t.status === "Done");
+      const withEv = tks.filter(t => t.evidence && (t.evidence.url || t.evidence.metric || t.evidence.notes));
+      const phases = [...new Set([...(goal.phases || []), ...tks.map(t => t.phase)])];
+
+      container.innerHTML = `
+        <div style="margin-bottom: 1.25rem;">
+          <h2 style="font-size: 1.15rem; font-weight: 800;">Evidence Vault & Epic Telemetry</h2>
+          <p style="font-size: 0.8rem; color: var(--text-secondary);">Quantitative progress and logged empirical artifacts for ${escapeHtml(goal.title)}</p>
+        </div>
+
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 1rem; margin-bottom: 1.5rem;">
+          ${phases.map(p => {
+            const pTks = tks.filter(t => t.phase === p);
+            const pDone = pTks.filter(t => t.status === "Done").length;
+            const pct = pTks.length ? Math.round((pDone / pTks.length) * 100) : 0;
+            return `
+              <div style="background: var(--bg-elevated); border: 1px solid var(--border-subtle); border-radius: var(--radius-md); padding: 0.9rem;">
+                <div style="display: flex; justify-content: space-between; font-size: 0.76rem; font-weight: 700; margin-bottom: 0.45rem;">
+                  <span>${escapeHtml(p)}</span>
+                  <span class="mono">${pDone}/${pTks.length} (${pct}%)</span>
+                </div>
+                <div class="segmented-bar">
+                  <div class="seg-done" style="width: ${pct}%;"></div>
+                </div>
+              </div>
+            `;
+          }).join("")}
+        </div>
+
+        <h3 style="font-size: 0.92rem; font-weight: 800; margin-bottom: 0.75rem;">Logged Empirical Evidence Artifacts (${withEv.length})</h3>
+        ${withEv.length === 0 ? `
+          <div style="border: 1px dashed var(--border-strong); border-radius: var(--radius-md); padding: 2rem; text-align: center; color: var(--text-secondary); font-size: 0.82rem;">
+            No empirical evidence logged yet. Click any ticket on the Kanban board to record GitHub PRs, benchmark metrics, and CLI outputs.
+          </div>
+        ` : `
+          <div style="display: flex; flex-direction: column; gap: 0.65rem;">
+            ${withEv.map(t => `
+              <div class="ticket-card" onclick="openTicketDetail('${t.id}')">
+                <div style="display: flex; justify-content: space-between; align-items: center; gap: 0.5rem; flex-wrap: wrap;">
+                  <div>
+                    <span class="pill pill-accent mono">${escapeHtml(t.id)}</span>
+                    <strong style="font-size: 0.84rem; margin-left: 0.4rem;">${escapeHtml(t.title)}</strong>
+                  </div>
+                  <span class="pill pill-success">${t.status}</span>
+                </div>
+                ${t.evidence.metric ? `<div class="mono" style="font-size: 0.76rem; color: var(--status-done);"><strong>Measured KPI:</strong> ${escapeHtml(t.evidence.metric)}</div>` : ""}
+                ${t.evidence.url ? `<div class="mono" style="font-size: 0.74rem; color: var(--accent-primary);">${escapeHtml(t.evidence.url)}</div>` : ""}
+                ${t.evidence.notes ? `<p style="font-size: 0.78rem; color: var(--text-secondary);">${escapeHtml(t.evidence.notes)}</p>` : ""}
+              </div>
+            `).join("")}
+          </div>
+        `}
+      `;
+    }
+
+    function renderTrackerAudit(goal) {
+      const container = document.getElementById("tracker-audit-container");
+      const checks = goal.auditChecks || {};
+      const checkedCount = WEEKLY_AUDIT_CHECKLIST.filter(item => checks[item.id]).length;
+
+      container.innerHTML = `
+        <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 1rem;">
+          <div>
+            <h2 style="font-size: 1.15rem; font-weight: 800;">Weekly SMARTER Sprint Audit Protocol</h2>
+            <p style="font-size: 0.8rem; color: var(--text-secondary);">Enforces the "Reviewed" pillar every Sunday before pulling next week's sprint tickets</p>
+          </div>
+          <div style="display: flex; align-items: center; gap: 0.5rem;">
+            <span class="pill pill-accent mono">${checkedCount}/${WEEKLY_AUDIT_CHECKLIST.length} Verified</span>
+            <button class="btn" onclick="resetGoalAudit()">Reset Checklist</button>
+          </div>
+        </div>
+
+        <div style="display: flex; flex-direction: column; gap: 0.55rem;">
+          ${WEEKLY_AUDIT_CHECKLIST.map(item => {
+            const isDone = Boolean(checks[item.id]);
+            return `
+              <label style="display: flex; align-items: flex-start; gap: 0.65rem; padding: 0.75rem; border-radius: var(--radius-md); background: var(--bg-elevated); border: 1px solid var(--border-subtle); cursor: pointer;">
+                <input type="checkbox" ${isDone ? "checked" : ""} onchange="toggleGoalAuditItem('${item.id}')" style="margin-top: 0.2rem;" />
+                <span style="font-size: 0.82rem; ${isDone ? "text-decoration: line-through; color: var(--text-muted);" : ""}">${escapeHtml(item.text)}</span>
+              </label>
+            `;
+          }).join("")}
+        </div>
+      `;
+    }
+
+    function toggleGoalAuditItem(itemId) {
+      const goal = getActiveGoal();
+      if (!goal) return;
+      if (!goal.auditChecks) goal.auditChecks = {};
+      goal.auditChecks[itemId] = !goal.auditChecks[itemId];
+      savePortfolio();
+      renderTrackerAudit(goal);
+    }
+
+    function resetGoalAudit() {
+      const goal = getActiveGoal();
+      if (!goal) return;
+      goal.auditChecks = {};
+      savePortfolio();
+      renderTrackerAudit(goal);
+      showToast("Weekly sprint audit cleared");
+    }
+
+    /* =========================================================================
+       6. MODALS: CREATE GOAL, CREATE TICKET & TICKET DETAIL INSPECTOR
+       ========================================================================= */
+    function openCreateGoalModal() {
+      document.getElementById("modal-create-goal").classList.add("open");
+    }
+
+    function handleCreateGoal(e) {
+      e.preventDefault();
+      const title = document.getElementById("cg-title").value.trim();
+      const category = document.getElementById("cg-category").value;
+      const timeframe = document.getElementById("cg-timeframe").value.trim();
+      const startDate = document.getElementById("cg-start").value;
+      const prefix = document.getElementById("cg-prefix").value.trim().toUpperCase() || "GOL";
+      const outcome = document.getElementById("cg-outcome").value.trim();
+      const emotion = document.getElementById("cg-emotion").value.trim();
+      const phasesRaw = document.getElementById("cg-phases").value.split(",").map(s => s.trim()).filter(Boolean);
+      const phases = phasesRaw.length ? phasesRaw : ["Phase 1: Core Foundations", "Phase 2: Production Build", "Phase 3: Scale & Benchmark"];
+      const seedMode = document.getElementById("cg-seed").value;
+
+      const palette = ["#6366f1", "#0ea5e9", "#10b981", "#f59e0b", "#ec4899"];
+      const accentColor = palette[portfolio.goals.length % palette.length];
+      const goalId = title.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, "") + "-" + Date.now().toString().slice(-4);
+
+      let starterTickets = [];
+      if (seedMode === "starter3") {
+        starterTickets = phases.slice(0, 3).map((ph, idx) => ({
+          id: `${prefix}-${(idx + 1) * 100 + 1}`,
+          phase: ph,
+          timeline: `Sprint ${idx + 1}`,
+          days: 3 + idx,
+          points: idx === 0 ? 5 : 8,
+          priority: idx === 0 ? "Critical" : "High",
+          status: idx === 0 ? "Ready" : "Backlog",
+          title: `${ph.replace(/^Phase \d+:\s*/i, "")} — Architecture & Baseline Benchmark in ${3 + idx} Days`,
+          fact: "Breaking complex engineering tracks into 3–5 day measurable milestones prevents tutorial fatigue and guarantees verifiable artifacts.",
+          smarter: {
+            specific: `Build and test the core deliverable for ${ph} with clean, version-controlled implementation.`,
+            measurable: "100% automated test pass rate + baseline latency/throughput benchmark recorded.",
+            achievable: `${3 + idx} days × 3.5 hrs/day focused lab execution.`,
+            relevant: `Directly advances toward: ${outcome}`,
+            timeBound: `Completed within ${3 + idx} days.`,
+            emotion: emotion,
+            reviewed: "Push working code & benchmark results to GitHub and log in Evidence Vault."
+          },
+          subtasks: [
+            { text: "Define architecture & baseline quantitative metric", done: false },
+            { text: "Implement core deliverable & run verification tests", done: false }
+          ],
+          evidence: { url: "", metric: "", notes: "" }
+        }));
+      }
+
+      const newGoal = {
+        id: goalId,
+        title,
+        category,
+        accentColor,
+        timeframe,
+        startDate,
+        prefix,
+        status: "Active",
+        outcome,
+        emotion,
+        phases,
+        auditChecks: {},
+        tickets: starterTickets
+      };
+
+      portfolio.goals.unshift(newGoal);
+      savePortfolio();
+      closeModal("modal-create-goal");
+      e.target.reset();
+      showToast(`Created goal "${title}"`);
+      navigateToGoalTracker(goalId);
+    }
+
+    function openCreateTicketModal() {
+      const goal = getActiveGoal();
+      if (!goal) return;
+      document.getElementById("ct-goal-badge").textContent = `${goal.prefix} • NEW MILESTONE`;
+      const nextNum = (goal.tickets?.length || 0) + 101;
+      document.getElementById("ct-id").value = `${goal.prefix}-${nextNum}`;
+
+      const phaseSelect = document.getElementById("ct-phase");
+      const phases = [...new Set([...(goal.phases || []), ...(goal.tickets || []).map(t => t.phase)])];
+      phaseSelect.innerHTML = phases.map(p => `<option value="${escapeHtml(p)}">${escapeHtml(p)}</option>`).join("");
+
+      document.getElementById("modal-create-ticket").classList.add("open");
+    }
+
+    function handleCreateTicket(e) {
+      e.preventDefault();
+      const goal = getActiveGoal();
+      if (!goal) return;
+
+      const days = parseInt(document.getElementById("ct-days").value, 10) || 3;
+      const points = parseInt(document.getElementById("ct-points").value, 10) || 5;
+      const rawSubs = document.getElementById("ct-subtasks").value.split("\n").map(s => s.trim()).filter(Boolean);
+
+      const ticket = {
+        id: document.getElementById("ct-id").value.trim().toUpperCase(),
+        phase: document.getElementById("ct-phase").value,
+        timeline: document.getElementById("ct-timeline").value.trim() || "Current Sprint",
+        days,
+        points,
+        priority: document.getElementById("ct-priority").value,
+        status: "Ready",
+        title: document.getElementById("ct-title").value.trim(),
+        fact: document.getElementById("ct-fact").value.trim() || "Production benchmark milestone engineered for verifiable portfolio mastery.",
+        smarter: {
+          specific: document.getElementById("ct-specific").value.trim(),
+          measurable: document.getElementById("ct-measurable").value.trim(),
+          achievable: document.getElementById("ct-achievable").value.trim() || `${days} days × 3.5 hrs/day focused execution.`,
+          relevant: document.getElementById("ct-relevant").value.trim() || `Directly advances ${goal.title}.`,
+          timeBound: `Completed within ${days} days.`,
+          emotion: document.getElementById("ct-emotion").value.trim(),
+          reviewed: document.getElementById("ct-reviewed").value.trim()
+        },
+        subtasks: rawSubs.length ? rawSubs.map(text => ({ text, done: false })) : [
+          { text: "Implement core deliverable & automated tests", done: false },
+          { text: "Capture quantitative KPI benchmark & commit proof", done: false }
+        ],
+        evidence: { url: "", metric: "", notes: "" }
+      };
+
+      goal.tickets.unshift(ticket);
+      savePortfolio();
+      closeModal("modal-create-ticket");
+      e.target.reset();
+      renderGoalKPIs(goal);
+      renderKanbanBoard();
+      showToast(`Added ${ticket.id} to ${goal.title}`);
+    }
+
+    function openTicketDetail(ticketId) {
+      const goal = getActiveGoal();
+      if (!goal) return;
+      const ticket = (goal.tickets || []).find(t => t.id === ticketId);
+      if (!ticket) return;
+
+      activeTicketId = ticketId;
+      document.getElementById("td-id").textContent = ticket.id;
+      document.getElementById("td-phase").textContent = ticket.phase;
+      document.getElementById("td-time").textContent = `${ticket.days} Days • ${ticket.points} pts`;
+      document.getElementById("td-status-select").value = ticket.status;
+      document.getElementById("td-title").textContent = ticket.title;
+      document.getElementById("td-fact").textContent = ticket.fact || "Verified against enterprise engineering SLA benchmarks.";
+
+      const pillars = [
+        { k: "S", label: "Specific", val: ticket.smarter.specific },
+        { k: "M", label: "Measurable", val: ticket.smarter.measurable },
+        { k: "A", label: "Achievable", val: ticket.smarter.achievable },
+        { k: "R", label: "Relevant", val: ticket.smarter.relevant },
+        { k: "T", label: "Time-bound", val: ticket.smarter.timeBound },
+        { k: "E", label: "Emotion", val: ticket.smarter.emotion },
+        { k: "R", label: "Reviewed (Proof Gate)", val: ticket.smarter.reviewed }
+      ];
+
+      document.getElementById("td-smarter-grid").innerHTML = pillars.map(p => `
+        <div class="smarter-card">
+          <div style="display: flex; align-items: center; margin-bottom: 0.35rem;">
+            <span class="smarter-badge">${p.k}</span>
+            <strong style="font-size: 0.78rem;">${p.label}</strong>
+          </div>
+          <p style="font-size: 0.76rem; color: var(--text-secondary); line-height: 1.4;">${escapeHtml(p.val)}</p>
+        </div>
+      `).join("");
+
+      renderDetailSubtasks(ticket);
+
+      document.getElementById("td-ev-url").value = ticket.evidence?.url || "";
+      document.getElementById("td-ev-metric").value = ticket.evidence?.metric || "";
+      document.getElementById("td-ev-notes").value = ticket.evidence?.notes || "";
+
+      document.getElementById("modal-ticket-detail").classList.add("open");
+    }
+
+    function renderDetailSubtasks(ticket) {
+      const subs = ticket.subtasks || [];
+      const done = subs.filter(s => s.done).length;
+      document.getElementById("td-subtask-counter").textContent = `${done}/${subs.length}`;
+
+      document.getElementById("td-subtasks-list").innerHTML = subs.map((s, i) => `
+        <label style="display: flex; align-items: flex-start; gap: 0.5rem; font-size: 0.78rem; cursor: pointer;">
+          <input type="checkbox" ${s.done ? "checked" : ""} onchange="toggleDetailSubtask(${i})" style="margin-top: 0.2rem;" />
+          <span style="${s.done ? "text-decoration: line-through; color: var(--text-muted);" : ""}">${escapeHtml(s.text)}</span>
+        </label>
+      `).join("");
+    }
+
+    function toggleDetailSubtask(idx) {
+      const goal = getActiveGoal();
+      const ticket = goal?.tickets.find(t => t.id === activeTicketId);
+      if (!ticket || !ticket.subtasks[idx]) return;
+      ticket.subtasks[idx].done = !ticket.subtasks[idx].done;
+      savePortfolio();
+      renderDetailSubtasks(ticket);
+      renderKanbanBoard();
+    }
+
+    function addSubtaskToActiveTicket() {
+      const input = document.getElementById("td-new-subtask");
+      const text = input.value.trim();
+      if (!text) return;
+      const goal = getActiveGoal();
+      const ticket = goal?.tickets.find(t => t.id === activeTicketId);
+      if (!ticket) return;
+      ticket.subtasks.push({ text, done: false });
+      input.value = "";
+      savePortfolio();
+      renderDetailSubtasks(ticket);
+      renderKanbanBoard();
+    }
+
+    function handleModalStatusChange() {
+      const goal = getActiveGoal();
+      const ticket = goal?.tickets.find(t => t.id === activeTicketId);
+      if (!ticket) return;
+      ticket.status = document.getElementById("td-status-select").value;
+      savePortfolio();
+      renderGoalKPIs(goal);
+      renderKanbanBoard();
+      showToast(`${ticket.id} → ${ticket.status}`);
+    }
+
+    function saveActiveTicketEvidence() {
+      const goal = getActiveGoal();
+      const ticket = goal?.tickets.find(t => t.id === activeTicketId);
+      if (!ticket) return;
+      ticket.evidence = {
+        url: document.getElementById("td-ev-url").value.trim(),
+        metric: document.getElementById("td-ev-metric").value.trim(),
+        notes: document.getElementById("td-ev-notes").value.trim()
+      };
+      savePortfolio();
+      renderGoalKPIs(goal);
+      renderKanbanBoard();
+      showToast(`Evidence saved for ${ticket.id}`);
+    }
+
+    function deleteActiveTicket() {
+      const goal = getActiveGoal();
+      if (!goal || !activeTicketId) return;
+      openConfirmDialog(
+        "Delete SMARTER Ticket?",
+        `Permanently remove ${activeTicketId} from "${goal.title}"?`,
+        () => {
+          goal.tickets = goal.tickets.filter(t => t.id !== activeTicketId);
+          savePortfolio();
+          closeModal("modal-ticket-detail");
+          renderGoalKPIs(goal);
+          renderKanbanBoard();
+          showToast(`Deleted ticket ${activeTicketId}`);
+        }
+      );
+    }
+
+    /* =========================================================================
+       7. EXPORT / IMPORT JSON, DELETE GOAL & UTILITIES
+       ========================================================================= */
+    function exportWorkspaceJSON() {
+      downloadJSON(portfolio, `smarter-goal-portfolio-${new Date().toISOString().slice(0, 10)}.json`);
+      showToast("Exported complete multi-goal portfolio JSON");
+    }
+
+    function exportSingleGoalJSON(goalId) {
+      const goal = portfolio.goals.find(g => g.id === goalId);
+      if (!goal) return;
+      downloadJSON(goal, `smarter-goal-${goal.id}.json`);
+      showToast(`Exported "${goal.title}"`);
+    }
+
+    function downloadJSON(obj, filename) {
+      const blob = new Blob([JSON.stringify(obj, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = filename;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function importWorkspaceJSON(e) {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        try {
+          const data = JSON.parse(ev.target.result);
+          if (Array.isArray(data.goals)) {
+            portfolio = data;
+          } else if (data.id && Array.isArray(data.tickets)) {
+            const idx = portfolio.goals.findIndex(g => g.id === data.id);
+            if (idx !== -1) portfolio.goals[idx] = data;
+            else portfolio.goals.unshift(data);
+          } else {
+            throw new Error("Invalid schema");
+          }
+          savePortfolio();
+          renderPortfolioKPIs();
+          renderGoalsDashboard();
+          showToast("Imported SMARTER JSON successfully");
+        } catch (err) {
+          showToast("Invalid JSON format");
+        }
+      };
+      reader.readAsText(file);
+      e.target.value = "";
+    }
+
+    function confirmDeleteGoal(goalId) {
+      const goal = portfolio.goals.find(g => g.id === goalId);
+      if (!goal) return;
+      openConfirmDialog(
+        "Delete Goal & Kanban Board?",
+        `Remove "${goal.title}" and all ${goal.tickets?.length || 0} SMARTER tickets from your portfolio?`,
+        () => {
+          portfolio.goals = portfolio.goals.filter(g => g.id !== goalId);
+          savePortfolio();
+          renderPortfolioKPIs();
+          renderGoalsDashboard();
+          showToast(`Removed "${goal.title}"`);
+        }
+      );
+    }
+
+    function confirmResetAll() {
+      openConfirmDialog(
+        "Reset Portfolio to Defaults?",
+        "Restore the 3 pre-built SMARTER engineering goals and reset all ticket statuses and logs?",
+        () => {
+          portfolio = JSON.parse(JSON.stringify(DEFAULT_PORTFOLIO));
+          savePortfolio();
+          renderPortfolioKPIs();
+          renderGoalsDashboard();
+          showToast("Portfolio restored to defaults");
+        }
+      );
+    }
+
+    function openConfirmDialog(title, message, onYes) {
+      document.getElementById("confirm-title").textContent = title;
+      document.getElementById("confirm-message").textContent = message;
+      const yesBtn = document.getElementById("confirm-yes-btn");
+      yesBtn.onclick = () => {
+        closeModal("modal-confirm");
+        onYes();
+      };
+      document.getElementById("modal-confirm").classList.add("open");
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.remove("open");
+    }
+
+    function closeBackdrop(e, id) {
+      if (e.target.id === id) closeModal(id);
+    }
+
+    function toggleTheme() {
+      const isDark = document.documentElement.classList.toggle("dark");
+      localStorage.setItem(THEME_KEY, isDark ? "dark" : "light");
+    }
+
+    function initTheme() {
+      const saved = localStorage.getItem(THEME_KEY) || "dark";
+      document.documentElement.classList.toggle("dark", saved === "dark");
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const el = document.getElementById("toast-banner");
+      document.getElementById("toast-text").textContent = msg;
+      el.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove("show"), 2600);
+    }
+
+    function escapeHtml(str) {
+      if (!str) return "";
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    window.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") {
+        ["modal-create-goal", "modal-create-ticket", "modal-ticket-detail", "modal-confirm"].forEach(closeModal);
+      }
+    });
+
+    // Boot Application
+    window.addEventListener("DOMContentLoaded", () => {
+      initTheme();
+      loadPortfolio();
+      handleRoute();
+    });
+  </script>
+</body>
+</html>

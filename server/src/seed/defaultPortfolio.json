@@ -1,0 +1,455 @@
+{
+  "goals": [
+    {
+      "id": "cloud-ai-engineer-8m",
+      "title": "Professional Cloud & AI Platform Engineer",
+      "category": "Cloud & AI Infrastructure",
+      "accentColor": "#6366f1",
+      "timeframe": "8 Months • 32 Weeks",
+      "startDate": "2026-12-07",
+      "targetDate": "2027-07-31",
+      "prefix": "CAI",
+      "status": "Active",
+      "outcome": "Architect, train, quantize, deploy, and autoscale production AI/LLM systems on hardened Kubernetes & multi-AZ cloud infrastructure.",
+      "emotion": "Total architectural authority—operating like a Principal Cloud & AI Engineer from bare Linux kernel tuning to elastic GPU clusters.",
+      "phases": [
+        "Phase 1: Cloud Core & Net (M1–2)",
+        "Phase 2: IaC & Kubernetes (M3–4)",
+        "Phase 3: AI Training & LoRA (M5–6)",
+        "Phase 4: Inference & GPU Scale (M7–8)"
+      ],
+      "auditChecks": {},
+      "tickets": [
+        {
+          "id": "CAI-101",
+          "phase": "Phase 1: Cloud Core & Net (M1–2)",
+          "timeline": "Month 1 • Week 1",
+          "days": 3,
+          "points": 5,
+          "priority": "Critical",
+          "status": "Done",
+          "title": "Linux Kernel Internals, Bash Automation & Systemd Hardening in 3 Days",
+          "fact": "Over 96.3% of the world's top 1 million cloud servers run Linux. Senior cloud engineers diagnose 70%+ of outages via procfs, cgroups, and systemd logs.",
+          "smarter": {
+            "specific": "Provision Ubuntu 24.04 LTS, write an idempotent Bash hardening script, configure custom systemd units with cgroup CPU/RAM limits, and lock down SSH + UFW.",
+            "measurable": "100% automated bootstrap in < 45s; root SSH disabled; systemd service restarts within 2s of SIGKILL; ShellCheck passes with 0 warnings.",
+            "achievable": "3 days × 3.5 hrs/day: Day 1 procfs/memory/lsof, Day 2 ss/tcpdump/DNS, Day 3 systemd + Bash hardening.",
+            "relevant": "Every container runtime (containerd) and NVIDIA GPU driver sits directly on Linux namespaces and cgroups.",
+            "timeBound": "Completed within 72 hours (Month 1, Days 1–3).",
+            "emotion": "Eliminates black-box server anxiety—surgical confidence SSH-ing into any broken production Linux box.",
+            "reviewed": "Push bootstrap script + systemd-analyze security score (< 2.0) to GitHub."
+          },
+          "subtasks": [
+            {
+              "text": "Audit process memory, ulimits, and ss -tulpn listening sockets",
+              "done": true
+            },
+            {
+              "text": "Create hardened systemd daemon with MemoryMax=512M",
+              "done": true
+            },
+            {
+              "text": "Verify SSH key-only auth & UFW firewall rules",
+              "done": true
+            }
+          ],
+          "evidence": {
+            "url": "https://github.com/cloud-ai-lab/linux-hardening-bootstrap",
+            "metric": "Bootstrap 38s | systemd security exposure 1.4 | 0 ShellCheck warnings",
+            "notes": "Verified SIGKILL recovery in 1.2s; disabled password auth and root login."
+          }
+        },
+        {
+          "id": "CAI-102",
+          "phase": "Phase 1: Cloud Core & Net (M1–2)",
+          "timeline": "Month 1 • Week 2",
+          "days": 4,
+          "points": 5,
+          "priority": "Critical",
+          "status": "In Progress",
+          "title": "Multi-AZ Cloud VPC, CIDR Subnetting & Private Endpoint Routing in 4 Days",
+          "fact": "Misconfigured VPC routing and asymmetric NAT gateways cause ~38% of cloud security breaches and massive cross-AZ data transfer bills.",
+          "smarter": {
+            "specific": "Architect a 3-tier Multi-AZ VPC (Public ALB, Private App, Isolated Data/GPU) with /20 and /24 CIDR blocks, NAT Gateways, and S3/ECR VPC Endpoints.",
+            "measurable": "0 private subnets with direct IGW routes; 100% S3/ECR traffic routed over private VPC Endpoints (cutting NAT cost > 60%).",
+            "achievable": "4 days × 3.5 hrs/day: CIDR design, route tables, NACLs vs Security Groups, and VPC Flow Log verification.",
+            "relevant": "Enterprise AI clusters require isolated subnets so training datasets and model weights never traverse public internet.",
+            "timeBound": "Completed in 4 days (Month 1, Days 4–7).",
+            "emotion": "Total clarity reading complex enterprise network topologies—never guessing why packets drop.",
+            "reviewed": "Export VPC Flow Logs showing private S3 access without NAT traversal."
+          },
+          "subtasks": [
+            {
+              "text": "Calculate non-overlapping /16 VPC and /24 AZ subnet CIDRs",
+              "done": true
+            },
+            {
+              "text": "Configure Public, Private, and Isolated Route Tables",
+              "done": true
+            },
+            {
+              "text": "Validate zero public ingress via Reachability Analyzer",
+              "done": false
+            }
+          ],
+          "evidence": {
+            "url": "",
+            "metric": "",
+            "notes": ""
+          }
+        },
+        {
+          "id": "CAI-103",
+          "phase": "Phase 1: Cloud Core & Net (M1–2)",
+          "timeline": "Month 1 • Week 3",
+          "days": 3,
+          "points": 5,
+          "priority": "Critical",
+          "status": "Ready",
+          "title": "Zero-Trust Cloud IAM, OIDC Federation & KMS Envelope Encryption in 3 Days",
+          "fact": "Compromised static cloud access keys remain the #1 cloud attack vector. Enterprise teams ban long-lived IAM keys in favor of short-lived STS tokens and OIDC.",
+          "smarter": {
+            "specific": "Eliminate static IAM keys; configure IAM Roles with Permission Boundaries, KMS Customer Managed Keys, and GitHub Actions OIDC federation.",
+            "measurable": "0 static AKIA keys in account; IAM Access Analyzer reports 0 external principals; all volumes encrypted with KMS CMK.",
+            "achievable": "3 days × 3.5 hrs/day: IAM policy evaluation logic, KMS envelope encryption, and GitHub OIDC assumption.",
+            "relevant": "Required for SOC2/HIPAA compliance when fine-tuning sensitive enterprise datasets.",
+            "timeBound": "Completed in 3 days (Month 1, Days 8–10).",
+            "emotion": "Confidence to pass a Principal Security Engineer's IAM audit on the first attempt.",
+            "reviewed": "Commit IAM trust policies + CloudTrail log proving temporary STS credential assumption."
+          },
+          "subtasks": [
+            {
+              "text": "Author least-privilege IAM policy with PrincipalTag conditions",
+              "done": false
+            },
+            {
+              "text": "Configure KMS CMK with automatic key rotation",
+              "done": false
+            },
+            {
+              "text": "Set up OIDC Identity Provider for keyless CI/CD",
+              "done": false
+            }
+          ],
+          "evidence": {
+            "url": "",
+            "metric": "",
+            "notes": ""
+          }
+        },
+        {
+          "id": "CAI-104",
+          "phase": "Phase 1: Cloud Core & Net (M1–2)",
+          "timeline": "Month 2 • Week 7",
+          "days": 5,
+          "points": 8,
+          "priority": "High",
+          "status": "Ready",
+          "title": "Security-Gated CI/CD Pipeline (Trivy, Gitleaks) & Blue/Green Rollout in 5 Days",
+          "fact": "DORA Elite performers deploy multiple times daily with < 5% change failure rate by automating secret scanning, CVE gates, and zero-downtime rollouts.",
+          "smarter": {
+            "specific": "Build a multi-stage GitHub Actions pipeline with Gitleaks secret detection, Trivy CVE blocking, and automated Blue/Green deployment with instant rollback.",
+            "measurable": "Pipeline completes < 4 min; blocks builds with CRITICAL CVEs or leaked keys; rollback executes in < 30s.",
+            "achievable": "5 days × 3.5 hrs/day: CI tests/Gitleaks, Trivy SARIF gate, and Blue/Green automated rollback.",
+            "relevant": "Identical security gates build and promote ML training containers and inference microservices.",
+            "timeBound": "Completed in 5 days (Month 2, Week 7).",
+            "emotion": "Exhilaration pushing a commit and watching automated security gates and zero-downtime deploys run hands-free.",
+            "reviewed": "Link to passing & intentionally CVE-blocked GitHub Actions workflow runs."
+          },
+          "subtasks": [
+            {
+              "text": "Add Gitleaks pre-build secret scanner",
+              "done": false
+            },
+            {
+              "text": "Configure Trivy gate failing on CRITICAL CVEs",
+              "done": false
+            },
+            {
+              "text": "Test automated rollback on simulated health-check failure",
+              "done": false
+            }
+          ],
+          "evidence": {
+            "url": "",
+            "metric": "",
+            "notes": ""
+          }
+        },
+        {
+          "id": "CAI-201",
+          "phase": "Phase 2: IaC & Kubernetes (M3–4)",
+          "timeline": "Month 3 • Week 9",
+          "days": 5,
+          "points": 8,
+          "priority": "Critical",
+          "status": "Backlog",
+          "title": "Modular Terraform IaC, Remote State Locking & Checkov Policy Checks in 5 Days",
+          "fact": "84% of enterprise cloud teams standardize on Terraform/OpenTofu. Manual console edits ('ClickOps') are banned in production platforms.",
+          "smarter": {
+            "specific": "Refactor VPC, IAM, and ALB stacks into reusable Terraform modules with S3 remote state, DynamoDB locking, tflint, and checkov policy-as-code.",
+            "measurable": "terraform plan reports 0 drift (100% idempotent); checkov compliance > 95%; full environment spins up in < 6 minutes.",
+            "achievable": "5 days × 3.5 hrs/day: Remote state backend, parameterized modules, checkov & drift testing.",
+            "relevant": "You will provision GPU Kubernetes clusters and vector databases exclusively via Terraform.",
+            "timeBound": "Completed in 5 days (Month 3, Week 9).",
+            "emotion": "Superpower feeling—spinning up and tearing down an entire cloud datacenter with two CLI commands.",
+            "reviewed": "GitHub repo with modular Terraform + checkov pass output."
+          },
+          "subtasks": [
+            {
+              "text": "Bootstrap encrypted S3 backend + DynamoDB lock table",
+              "done": false
+            },
+            {
+              "text": "Create reusable vpc, security, and compute modules",
+              "done": false
+            },
+            {
+              "text": "Resolve all high/critical checkov findings",
+              "done": false
+            }
+          ],
+          "evidence": {
+            "url": "",
+            "metric": "",
+            "notes": ""
+          }
+        },
+        {
+          "id": "CAI-202",
+          "phase": "Phase 2: IaC & Kubernetes (M3–4)",
+          "timeline": "Month 3 • Week 10",
+          "days": 4,
+          "points": 5,
+          "priority": "Critical",
+          "status": "Backlog",
+          "title": "Multi-Stage Distroless Containers & NVIDIA CUDA Runtime Images in 4 Days",
+          "fact": "Bloated 4GB+ Docker images slow Kubernetes pod cold-starts by 3–5 minutes during autoscaling events. Multi-stage builds shrink images by 75%–90%.",
+          "smarter": {
+            "specific": "Build multi-stage Dockerfiles for FastAPI and PyTorch GPU inference using non-root UID 10001, BuildKit caching, and slim/distroless bases.",
+            "measurable": "API image < 110 MB; runs as non-root; nvidia-smi executes inside GPU container; 0 high CVEs.",
+            "achievable": "4 days × 3.5 hrs/day: Layer optimization, non-root hardening, and NVIDIA Container Toolkit setup.",
+            "relevant": "Every ML training job and inference server runs inside OCI containers across GPU nodes.",
+            "timeBound": "Completed in 4 days (Month 3, Week 10).",
+            "emotion": "Precision engineering pride—minimal, fast-booting containers instead of fragile local environments.",
+            "reviewed": "Push Dockerfiles + docker images size comparison + Trivy output."
+          },
+          "subtasks": [
+            {
+              "text": "Shrink Python API container image below 110MB",
+              "done": false
+            },
+            {
+              "text": "Enforce non-root UID and read-only root filesystem",
+              "done": false
+            },
+            {
+              "text": "Verify CUDA GPU device passthrough inside container",
+              "done": false
+            }
+          ],
+          "evidence": {
+            "url": "",
+            "metric": "",
+            "notes": ""
+          }
+        },
+        {
+          "id": "CAI-203",
+          "phase": "Phase 2: IaC & Kubernetes (M3–4)",
+          "timeline": "Month 4 • Week 13",
+          "days": 5,
+          "points": 8,
+          "priority": "Critical",
+          "status": "Backlog",
+          "title": "Production EKS Cluster with IRSA, Karpenter Spot Autoscaling & ArgoCD GitOps in 5 Days",
+          "fact": "Karpenter provisions right-sized EC2/GPU nodes in ~40 seconds vs 4 minutes for Cluster Autoscaler, cutting Kubernetes compute spend by up to 45%.",
+          "smarter": {
+            "specific": "Provision EKS via Terraform with IRSA, Karpenter NodePools, and ArgoCD GitOps self-healing sync.",
+            "measurable": "Pod spike triggers Karpenter node provisioning < 60s; manual kubectl delete self-heals via ArgoCD in < 15s.",
+            "achievable": "5 days × 3.5 hrs/day: EKS Terraform, IRSA, Karpenter Spot fallback, and ArgoCD App-of-Apps.",
+            "relevant": "Exact production platform hosting enterprise GPU pools for LLM training and inference.",
+            "timeBound": "Completed in 5 days (Month 4, Week 13).",
+            "emotion": "Operating as a true Cloud Platform Architect managing elastic self-healing clusters.",
+            "reviewed": "Terraform EKS code + Karpenter scale-up logs + ArgoCD sync proof."
+          },
+          "subtasks": [
+            {
+              "text": "Provision EKS control plane + IRSA via Terraform",
+              "done": false
+            },
+            {
+              "text": "Deploy Karpenter NodePool with Spot consolidation",
+              "done": false
+            },
+            {
+              "text": "Verify ArgoCD automatic self-heal after drift",
+              "done": false
+            }
+          ],
+          "evidence": {
+            "url": "",
+            "metric": "",
+            "notes": ""
+          }
+        },
+        {
+          "id": "CAI-301",
+          "phase": "Phase 3: AI Training & LoRA (M5–6)",
+          "timeline": "Month 5 • Week 17",
+          "days": 5,
+          "points": 8,
+          "priority": "Critical",
+          "status": "Backlog",
+          "title": "PyTorch GPU Memory Profiling, BF16 Mixed Precision & MLflow Registry in 5 Days",
+          "fact": "BF16 mixed precision + pinned-memory DataLoaders accelerate training throughput by 2.2x–3.5x while halving VRAM consumption.",
+          "smarter": {
+            "specific": "Build a modular PyTorch trainer with BF16 AMP, gradient accumulation, PyTorch Profiler trace analysis, and MLflow experiment/model registry.",
+            "measurable": "GPU utilization > 85%; BF16 achieves >= 2.0x samples/sec over FP32; winning model registered with signature schema.",
+            "achievable": "5 days × 3.5 hrs/day: Modular trainer, AMP & profiler bottleneck removal, MLflow tracking server.",
+            "relevant": "Understanding exact GPU VRAM math separates AI engineers from notebook script runners.",
+            "timeBound": "Completed in 5 days (Month 5, Week 17).",
+            "emotion": "Breakthrough clarity watching GPU utilization peg near 90% with zero DataLoader starvation.",
+            "reviewed": "GitHub repo + FP32 vs BF16 throughput & VRAM benchmark table."
+          },
+          "subtasks": [
+            {
+              "text": "Implement deterministic PyTorch trainer with pin_memory",
+              "done": false
+            },
+            {
+              "text": "Profile GPU trace and eliminate DataLoader I/O bottlenecks",
+              "done": false
+            },
+            {
+              "text": "Log hyperparameter runs & promote model in MLflow",
+              "done": false
+            }
+          ],
+          "evidence": {
+            "url": "",
+            "metric": "",
+            "notes": ""
+          }
+        },
+        {
+          "id": "CAI-302",
+          "phase": "Phase 3: AI Training & LoRA (M5–6)",
+          "timeline": "Month 6 • Week 22",
+          "days": 6,
+          "points": 13,
+          "priority": "Critical",
+          "status": "Backlog",
+          "title": "Distributed Multi-GPU Training (DDP/DeepSpeed) & Domain QLoRA Fine-Tuning in 6 Days",
+          "fact": "QLoRA fine-tunes 8B parameter LLMs on a single 24GB GPU with < 1% trainable parameters while matching 16-bit task accuracy.",
+          "smarter": {
+            "specific": "Adapt trainer to torchrun DDP + DeepSpeed ZeRO-2, fine-tune an 8B open-weights LLM via 4-bit NF4 QLoRA, merge Safetensors, and run automated eval gates.",
+            "measurable": ">= 1.82x 2-GPU scaling efficiency; domain eval accuracy improves >= 20% over base model; 100% JSON schema compliance.",
+            "achievable": "6 days × 3.5 hrs/day: DDP/DeepSpeed setup, QLoRA SFTTrainer run, weight merging & automated eval suite.",
+            "relevant": "Core enterprise AI workflow for specialized code, legal, or domain-expert models.",
+            "timeBound": "Completed in 6 days (Month 6, Week 22).",
+            "emotion": "Turning a general foundation model into your own specialized domain-expert AI system.",
+            "reviewed": "Training loss curves, merged Safetensors artifact, and before/after eval report."
+          },
+          "subtasks": [
+            {
+              "text": "Verify multi-GPU NCCL bandwidth & PyTorch DDP checkpointing",
+              "done": false
+            },
+            {
+              "text": "Execute QLoRA (r=16, nf4) domain fine-tuning run",
+              "done": false
+            },
+            {
+              "text": "Merge LoRA weights and run 200-sample automated eval harness",
+              "done": false
+            }
+          ],
+          "evidence": {
+            "url": "",
+            "metric": "",
+            "notes": ""
+          }
+        },
+        {
+          "id": "CAI-401",
+          "phase": "Phase 4: Inference & GPU Scale (M7–8)",
+          "timeline": "Month 7 • Week 26",
+          "days": 6,
+          "points": 13,
+          "priority": "Critical",
+          "status": "Backlog",
+          "title": "AWQ/FP8 Quantization & High-Throughput vLLM Serving (PagedAttention) in 6 Days",
+          "fact": "vLLM's PagedAttention + INT4 AWQ quantization delivers 14x–24x higher concurrent throughput while shrinking VRAM footprint by ~65%.",
+          "smarter": {
+            "specific": "Quantize fine-tuned 8B model to INT4-AWQ, deploy on vLLM with OpenAI-compatible SSE streaming & prefix caching, and benchmark at 50 concurrent users.",
+            "measurable": "VRAM <= 5.8 GB; TTFT p95 < 250ms; ITL p95 < 35ms; aggregate throughput > 1,800 output tokens/sec.",
+            "achievable": "6 days × 3.5 hrs/day: AutoAWQ calibration, vLLM engine tuning, and genai-perf concurrency load tests.",
+            "relevant": "vLLM is the industry-standard engine powering production LLM APIs at scale.",
+            "timeBound": "Completed in 6 days (Month 7, Week 26).",
+            "emotion": "Thrill watching streaming tokens fly across 50 simultaneous sessions with sub-250ms latency.",
+            "reviewed": "Publish BF16 vs AWQ matrix + genai-perf concurrency benchmark report."
+          },
+          "subtasks": [
+            {
+              "text": "Quantize merged model to INT4-AWQ with < 1.5% accuracy delta",
+              "done": false
+            },
+            {
+              "text": "Configure vLLM with PagedAttention & Automatic Prefix Caching",
+              "done": false
+            },
+            {
+              "text": "Run 50-user concurrent benchmark measuring TTFT & tokens/sec",
+              "done": false
+            }
+          ],
+          "evidence": {
+            "url": "",
+            "metric": "",
+            "notes": ""
+          }
+        },
+        {
+          "id": "CAI-402",
+          "phase": "Phase 4: Inference & GPU Scale (M7–8)",
+          "timeline": "Month 8 • Week 30",
+          "days": 6,
+          "points": 13,
+          "priority": "Critical",
+          "status": "Backlog",
+          "title": "KEDA GPU Queue Autoscaling, DCGM Telemetry & End-to-End Capstone in 6 Days",
+          "fact": "Event-driven KEDA scaling on vLLM num_requests_waiting + Spot fallback cuts idle GPU cloud spend by 50%–70%.",
+          "smarter": {
+            "specific": "Deploy NVIDIA GPU Operator, KEDA ScaledObjects on vLLM queue depth, DCGM Grafana FinOps dashboards, and execute a 100-user chaos load drill.",
+            "measurable": "Replicas scale 1→3 under load and scale-to-zero when idle; 0 dropped requests during Spot node termination drill.",
+            "achievable": "6 days × 4 hrs/day: GPU Operator, KEDA Prometheus scaler, DCGM dashboards, and flagship architecture whitepaper.",
+            "relevant": "Flagship portfolio centerpiece proving end-to-end Principal Cloud & AI Platform ownership.",
+            "timeBound": "Completed in 6 days (Month 8, Week 30 — July 2027).",
+            "emotion": "Unstoppable pride—you architected, trained, deployed, benchmarked, and scaled an enterprise AI platform end-to-end.",
+            "reviewed": "Public flagship GitHub repo, Grafana DCGM dashboard JSON, and live chaos test demo."
+          },
+          "subtasks": [
+            {
+              "text": "Configure KEDA ScaledObject on vLLM num_requests_waiting",
+              "done": false
+            },
+            {
+              "text": "Build Grafana NVIDIA DCGM + $/1M tokens FinOps dashboard",
+              "done": false
+            },
+            {
+              "text": "Execute 100-user load + Spot GPU node termination chaos drill",
+              "done": false
+            }
+          ],
+          "evidence": {
+            "url": "",
+            "metric": "",
+            "notes": ""
+          }
+        }
+      ]
+    }
+  ]
+}
