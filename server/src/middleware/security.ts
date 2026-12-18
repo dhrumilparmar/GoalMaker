@@ -38,7 +38,7 @@ export function createMongoRateLimiter(options: RateLimitOptions) {
           $inc: { count: 1 },
           $setOnInsert: { resetAt },
         },
-        { upsert: true, new: true }
+        { upsert: true, returnDocument: "after" }
       );
 
       if (record.count > options.maxAttempts) {

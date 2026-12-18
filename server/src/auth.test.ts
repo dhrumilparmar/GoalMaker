@@ -1,6 +1,7 @@
 import { describe, it, expect, beforeEach, vi } from "vitest";
 import request from "supertest";
 import { createApp } from "./app.js";
+import { UserModel } from "./models/User.js";
 
 const mockUsers: any[] = [];
 const mockSessions: any[] = [];
@@ -326,5 +327,79 @@ describe("Authentication & Security Controls", () => {
     // Reusing the previously valid access JWT cookie must now fail immediately
     const meAfter = await request(app).get("/api/auth/me").set("Cookie", authCookies);
     expect(meAfter.status).toBe(401);
+  });
+
+  it("returns generic 409 and logs conflict reason without leaking PII on duplicate email signup", async () => {
+    const warnSpy = vi.spyOn(console, "warn").mockImplementation(() => {});
+    try {
+      const { token, cookieHeader } = await getCsrfCookiePair();
+      const payload = {
+        username: "eve_user",
+        email: "eve@gmail.com",
+        password: "StrongPassword!1",
+        confirmPassword: "StrongPassword!1",
+      };
+
+      const first = await request(app)
+        .post("/api/auth/signup")
+        .set("Cookie", cookieHeader)
+        .set("X-CSRF-Token", token)
+        .send(payload);
+      expect(first.status).toBe(201);
+
+      const second = await request(app)
+        .post("/api/auth/signup")
+        .set("Cookie", cookieHeader)
+        .set("X-CSRF-Token", token)
+        .send({ ...payload, email: "EVE@GMAIL.COM" });
+      expect(second.status).toBe(409);
+      expect(second.body.error).toBe(
+        "Unable to complete registration. Please check your details or log in."
+      );
+
+      const warnArgs = JSON.stringify(warnSpy.mock.calls);
+      expect(warnArgs).toContain("existing_email");
+      expect(warnArgs.toLowerCase()).not.toContain("eve@gmail.com");
+      expect(warnArgs).not.toContain("StrongPassword!1");
+    } finally {
+      warnSpy.mockRestore();
+    }
+  });
+
+  it("returns generic 409 and logs only E11000 field names without leaking keyValue", async () => {
+    const warnSpy = vi.spyOn(console, "warn").mockImplementation(() => {});
+    const createSpy = vi.spyOn(UserModel, "create").mockRejectedValueOnce({
+      code: 11000,
+      keyPattern: { username: 1 },
+      keyValue: { username: "taken_secret_name" },
+    });
+    try {
+      const { token, cookieHeader } = await getCsrfCookiePair();
+      const res = await request(app)
+        .post("/api/auth/signup")
+        .set("Cookie", cookieHeader)
+        .set("X-CSRF-Token", token)
+        .send({
+          username: "taken_secret_name",
+          email: "fresh@gmail.com",
+          password: "StrongPassword!1",
+          confirmPassword: "StrongPassword!1",
+        });
+
+      expect(res.status).toBe(409);
+      expect(res.body.error).toBe(
+        "Unable to complete registration. Please check your details or log in."
+      );
+
+      expect(warnSpy).toHaveBeenCalledWith("[auth-signup] conflict: duplicate_key", {
+        fields: ["username"],
+      });
+      const warnArgs = JSON.stringify(warnSpy.mock.calls);
+      expect(warnArgs).not.toContain("taken_secret_name");
+      expect(warnArgs).not.toContain("fresh@gmail.com");
+    } finally {
+      createSpy.mockRestore();
+      warnSpy.mockRestore();
+    }
   });
 });

@@ -99,6 +99,7 @@ authRouter.post("/signup", signupIpLimiter, async (req: Request, res: Response, 
     const { username, email, password } = parsed.data;
     const existing = await UserModel.findOne({ email }).select("_id");
     if (existing) {
+      console.warn("[auth-signup] conflict: existing_email");
       // Generic message prevents attackers from enumerating registered email addresses.
       res.status(409).json({
         error: "Unable to complete registration. Please check your details or log in.",
@@ -117,6 +118,10 @@ authRouter.post("/signup", signupIpLimiter, async (req: Request, res: Response, 
     } catch (err: unknown) {
       // Handle concurrent duplicate signup race condition (MongoDB E11000).
       if (typeof err === "object" && err !== null && "code" in err && (err as { code: number }).code === 11000) {
+        const keyPattern = (err as { keyPattern?: Record<string, unknown> }).keyPattern;
+        const fields = keyPattern && typeof keyPattern === "object" ? Object.keys(keyPattern) : ["unknown"];
+        // Log only field names (never keyValue, email, username, or password) to aid debugging safely.
+        console.warn("[auth-signup] conflict: duplicate_key", { fields });
         res.status(409).json({
           error: "Unable to complete registration. Please check your details or log in.",
         });
@@ -277,7 +282,7 @@ authRouter.post("/refresh", async (req: Request, res: Response, next: NextFuncti
     const rotated = await SessionModel.findOneAndUpdate(
       { _id: existing._id, revokedAt: null, expiresAt: { $gt: now } },
       { $set: { revokedAt: now, replacedByHash: nextHash } },
-      { new: true }
+      { returnDocument: "after" }
     );
 
     if (!rotated) {
@@ -449,7 +454,7 @@ authRouter.post(
       const consumedToken = await PasswordResetTokenModel.findOneAndUpdate(
         { tokenHash, usedAt: null, expiresAt: { $gt: now } },
         { $set: { usedAt: now } },
-        { new: true }
+        { returnDocument: "after" }
       );
 
       if (!consumedToken) {
