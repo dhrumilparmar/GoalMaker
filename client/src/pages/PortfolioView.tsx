@@ -4,6 +4,7 @@ import type { Goal } from "../../../shared/types";
 import { usePortfolio } from "../context/PortfolioContext";
 import { useAuth } from "../context/AuthContext";
 import { api } from "../api/client";
+import { notify } from "../utils/notify";
 import { CreateGoalModal } from "../components/CreateGoalModal";
 import { ConfirmDialog } from "../components/ConfirmDialog";
 import "../styles/dashboard.css";
@@ -18,7 +19,7 @@ interface ConfirmState {
 
 export const PortfolioView: React.FC = () => {
   const { user, logout, logoutAll } = useAuth();
-  const { goals, loading, error, theme, toggleTheme, deleteGoal, importPortfolio, resetPortfolio, showToast } =
+  const { goals, loading, error, theme, toggleTheme, deleteGoal, importPortfolio, resetPortfolio } =
     usePortfolio();
   const navigate = useNavigate();
   const [wizardOpen, setWizardOpen] = useState(false);
@@ -75,14 +76,18 @@ export const PortfolioView: React.FC = () => {
   };
 
   const handleExportAll = async () => {
-    const data = await api.exportPortfolio();
-    downloadJSON(data, `smarter-goals-portfolio-${new Date().toISOString().slice(0, 10)}.json`);
-    showToast("Exported complete multi-goal portfolio JSON");
+    try {
+      const data = await api.exportPortfolio();
+      downloadJSON(data, `smarter-goals-portfolio-${new Date().toISOString().slice(0, 10)}.json`);
+      notify.success("Exported complete multi-goal portfolio JSON");
+    } catch (err) {
+      notify.fromError(err, "Failed to export portfolio");
+    }
   };
 
   const handleExportSingleGoal = (goal: Goal) => {
     downloadJSON({ goals: [goal] }, `goal-${goal.prefix.toLowerCase()}-${goal.id}.json`);
-    showToast(`Exported "${goal.title}" JSON`);
+    notify.success(`Exported "${goal.title}" JSON`);
   };
 
   const handleImportFile = async (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -93,7 +98,7 @@ export const PortfolioView: React.FC = () => {
       const parsed = JSON.parse(text);
       await importPortfolio(parsed);
     } catch (err) {
-      showToast(err instanceof Error ? err.message : "Invalid JSON backup file");
+      notify.fromError(err, "Invalid JSON backup file");
     } finally {
       e.target.value = "";
     }
@@ -105,7 +110,11 @@ export const PortfolioView: React.FC = () => {
       message: `Are you sure you want to delete "${goal.title}" and all ${goal.tickets?.length || 0} of its SMARTER tickets?`,
       onConfirm: async () => {
         setConfirmState(null);
-        await deleteGoal(goal.id);
+        try {
+          await deleteGoal(goal.id);
+        } catch (err) {
+          notify.fromError(err, "Failed to delete goal");
+        }
       },
     });
   };
@@ -116,7 +125,11 @@ export const PortfolioView: React.FC = () => {
       message: "This will restore the 3 pre-loaded SMARTER goals (Cloud/AI, Trading, Distributed Rust) and overwrite custom edits in MongoDB. Continue?",
       onConfirm: async () => {
         setConfirmState(null);
-        await resetPortfolio();
+        try {
+          await resetPortfolio();
+        } catch (err) {
+          notify.fromError(err, "Failed to reset portfolio");
+        }
       },
     });
   };

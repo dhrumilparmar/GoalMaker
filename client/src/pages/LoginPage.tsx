@@ -2,6 +2,7 @@ import React, { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 import { validateEmail } from "../utils/passwordValidation";
+import { notify } from "../utils/notify";
 import "../styles/auth.css";
 
 export const LoginPage: React.FC = () => {
@@ -21,10 +22,13 @@ export const LoginPage: React.FC = () => {
     const eErr = validateEmail(email);
     if (eErr) {
       setError(eErr);
+      notify.warning(eErr);
       return;
     }
     if (!password) {
-      setError("Password is required.");
+      const msg = "Password is required.";
+      setError(msg);
+      notify.warning(msg);
       return;
     }
 
@@ -36,7 +40,9 @@ export const LoginPage: React.FC = () => {
       });
       navigate("/goals", { replace: true });
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Invalid email or password");
+      const msg = err instanceof Error ? err.message : "Invalid email or password";
+      setError(msg);
+      notify.error(msg);
     } finally {
       setSubmitting(false);
     }

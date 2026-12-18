@@ -1,5 +1,6 @@
 import React, { createContext, useContext, useEffect, useState, useCallback } from "react";
 import { api, type AuthUser } from "../api/client";
+import { notify } from "../utils/notify";
 
 interface AuthContextValue {
   user: AuthUser | null;
@@ -48,6 +49,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     }) => {
       const data = await api.signup(payload);
       setUser(data.user);
+      notify.success(`Welcome, ${data.user.username}! Account created.`);
     },
     []
   );
@@ -55,11 +57,15 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const login = useCallback(async (payload: { email: string; password: string }) => {
     const data = await api.login(payload);
     setUser(data.user);
+    notify.success(`Welcome back, ${data.user.username}!`);
   }, []);
 
   const logout = useCallback(async () => {
     try {
       await api.logout();
+      notify.info("Signed out");
+    } catch (err) {
+      notify.fromError(err, "Sign out request failed");
     } finally {
       setUser(null);
     }
@@ -68,6 +74,9 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const logoutAll = useCallback(async () => {
     try {
       await api.logoutAll();
+      notify.info("Signed out from all devices");
+    } catch (err) {
+      notify.fromError(err, "Sign out request failed");
     } finally {
       setUser(null);
     }

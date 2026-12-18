@@ -2,6 +2,7 @@ import React, { useState } from "react";
 import { Link } from "react-router-dom";
 import { api } from "../api/client";
 import { validateEmail } from "../utils/passwordValidation";
+import { notify } from "../utils/notify";
 import "../styles/auth.css";
 
 export const ForgotPasswordPage: React.FC = () => {
@@ -18,6 +19,7 @@ export const ForgotPasswordPage: React.FC = () => {
     const eErr = validateEmail(email);
     if (eErr) {
       setError(eErr);
+      notify.warning(eErr);
       return;
     }
 
@@ -25,8 +27,11 @@ export const ForgotPasswordPage: React.FC = () => {
       setSubmitting(true);
       const res = await api.forgotPassword(email.trim().toLowerCase());
       setMessage(res.message);
+      notify.success(res.message);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Unable to process request");
+      const msg = err instanceof Error ? err.message : "Unable to process request";
+      setError(msg);
+      notify.error(msg);
     } finally {
       setSubmitting(false);
     }

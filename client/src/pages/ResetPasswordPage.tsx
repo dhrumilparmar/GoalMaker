@@ -2,6 +2,7 @@ import React, { useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { api } from "../api/client";
 import { evaluatePassword, isPasswordStrong } from "../utils/passwordValidation";
+import { notify } from "../utils/notify";
 import "../styles/auth.css";
 
 export const ResetPasswordPage: React.FC = () => {
@@ -24,15 +25,21 @@ export const ResetPasswordPage: React.FC = () => {
     setMessage(null);
 
     if (!token) {
-      setError("Missing password reset token. Please request a new reset link.");
+      const msg = "Missing password reset token. Please request a new reset link.";
+      setError(msg);
+      notify.warning(msg);
       return;
     }
     if (!isPasswordStrong(password)) {
-      setError("Please satisfy all password requirements.");
+      const msg = "Please satisfy all password requirements.";
+      setError(msg);
+      notify.warning(msg);
       return;
     }
     if (password !== confirmPassword) {
-      setError("Password and confirm password do not match.");
+      const msg = "Password and confirm password do not match.";
+      setError(msg);
+      notify.warning(msg);
       return;
     }
 
@@ -40,9 +47,12 @@ export const ResetPasswordPage: React.FC = () => {
       setSubmitting(true);
       const res = await api.resetPassword({ token, password, confirmPassword });
       setMessage(res.message);
+      notify.success(res.message || "Password reset successfully.");
       setTimeout(() => navigate("/login", { replace: true }), 1400);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Reset failed");
+      const msg = err instanceof Error ? err.message : "Reset failed";
+      setError(msg);
+      notify.error(msg);
     } finally {
       setSubmitting(false);
     }

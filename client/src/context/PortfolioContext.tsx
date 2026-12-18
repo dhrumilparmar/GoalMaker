@@ -2,15 +2,14 @@ import React, { createContext, useContext, useEffect, useState, useCallback } fr
 import type { Goal, PortfolioExport, Ticket } from "../../../shared/types";
 import { api } from "../api/client";
 import { useAuth } from "./AuthContext";
+import { notify } from "../utils/notify";
 
 interface PortfolioContextValue {
   goals: Goal[];
   loading: boolean;
   error: string | null;
   theme: "dark" | "light";
-  toast: string | null;
   toggleTheme: () => void;
-  showToast: (msg: string) => void;
   refreshGoals: () => Promise<void>;
   createGoal: (payload: Partial<Goal> & { title: string; prefix: string }) => Promise<Goal>;
   updateGoal: (goalId: string, patch: Partial<Goal>) => Promise<Goal>;
@@ -33,7 +32,6 @@ export const PortfolioProvider: React.FC<{ children: React.ReactNode }> = ({ chi
   const [goals, setGoals] = useState<Goal[]>([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [toast, setToast] = useState<string | null>(null);
   const [theme, setTheme] = useState<"dark" | "light">(() => {
     const saved = localStorage.getItem(THEME_KEY);
     return saved === "light" ? "light" : "dark";
@@ -45,20 +43,13 @@ export const PortfolioProvider: React.FC<{ children: React.ReactNode }> = ({ chi
     localStorage.setItem(THEME_KEY, theme);
   }, [theme]);
 
-  const showToast = useCallback((msg: string) => {
-    setToast(msg);
-    setTimeout(() => {
-      setToast((curr) => (curr === msg ? null : curr));
-    }, 2600);
-  }, []);
-
   const toggleTheme = useCallback(() => {
     setTheme((prev) => {
       const next = prev === "dark" ? "light" : "dark";
-      showToast(`Switched to ${next} mode`);
+      notify.info(`Switched to ${next} mode`);
       return next;
     });
-  }, [showToast]);
+  }, []);
 
   const refreshGoals = useCallback(async () => {
     try {
@@ -67,7 +58,9 @@ export const PortfolioProvider: React.FC<{ children: React.ReactNode }> = ({ chi
       const data = await api.getGoals();
       setGoals(data.goals);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Failed to load goals");
+      const msg = err instanceof Error ? err.message : "Failed to load goals";
+      setError(msg);
+      notify.error(msg);
     } finally {
       setLoading(false);
     }
@@ -88,10 +81,10 @@ export const PortfolioProvider: React.FC<{ children: React.ReactNode }> = ({ chi
     async (payload: Partial<Goal> & { title: string; prefix: string }) => {
       const created = await api.createGoal(payload);
       setGoals((prev) => [...prev, created]);
-      showToast(`Created goal "${created.title}"`);
+      notify.success(`Created goal "${created.title}"`);
       return created;
     },
-    [showToast]
+    []
   );
 
   const updateGoal = useCallback(async (goalId: string, patch: Partial<Goal>) => {
@@ -100,23 +93,20 @@ export const PortfolioProvider: React.FC<{ children: React.ReactNode }> = ({ chi
     return updated;
   }, []);
 
-  const deleteGoal = useCallback(
-    async (goalId: string) => {
-      await api.deleteGoal(goalId);
-      setGoals((prev) => prev.filter((g) => g.id !== goalId));
-      showToast("Goal deleted");
-    },
-    [showToast]
-  );
+  const deleteGoal = useCallback(async (goalId: string) => {
+    await api.deleteGoal(goalId);
+    setGoals((prev) => prev.filter((g) => g.id !== goalId));
+    notify.success("Goal deleted");
+  }, []);
 
   const createTicket = useCallback(
     async (goalId: string, payload: Partial<Ticket> & { title: string; phase: string }) => {
       const { ticket, goal } = await api.createTicket(goalId, payload);
       setGoals((prev) => prev.map((g) => (g.id === goalId ? goal : g)));
-      showToast(`Created ${ticket.id}`);
+      notify.success(`Created ${ticket.id}`);
       return ticket;
     },
-    [showToast]
+    []
   );
 
   const updateTicket = useCallback(
@@ -127,29 +117,23 @@ export const PortfolioProvider: React.FC<{ children: React.ReactNode }> = ({ chi
     []
   );
 
-  const deleteTicket = useCallback(
-    async (goalId: string, ticketId: string) => {
-      const { goal } = await api.deleteTicket(goalId, ticketId);
-      setGoals((prev) => prev.map((g) => (g.id === goalId ? goal : g)));
-      showToast(`Deleted ${ticketId}`);
-    },
-    [showToast]
-  );
+  const deleteTicket = useCallback(async (goalId: string, ticketId: string) => {
+    const { goal } = await api.deleteTicket(goalId, ticketId);
+    setGoals((prev) => prev.map((g) => (g.id === goalId ? goal : g)));
+    notify.success(`Deleted ${ticketId}`);
+  }, []);
 
-  const importPortfolio = useCallback(
-    async (data: PortfolioExport) => {
-      const res = await api.importPortfolio(data);
-      setGoals(res.goals);
-      showToast(`Imported ${res.goals.length} goal(s)`);
-    },
-    [showToast]
-  );
+  const importPortfolio = useCallback(async (data: PortfolioExport) => {
+    const res = await api.importPortfolio(data);
+    setGoals(res.goals);
+    notify.success(`Imported ${res.goals.length} goal(s)`);
+  }, []);
 
   const resetPortfolio = useCallback(async () => {
     const res = await api.resetPortfolio();
     setGoals(res.goals);
-    showToast("Portfolio reset to defaults");
-  }, [showToast]);
+    notify.success("Portfolio reset to defaults");
+  }, []);
 
   return (
     <PortfolioContext.Provider
@@ -158,9 +142,7 @@ export const PortfolioProvider: React.FC<{ children: React.ReactNode }> = ({ chi
         loading,
         error,
         theme,
-        toast,
         toggleTheme,
-        showToast,
         refreshGoals,
         createGoal,
         updateGoal,

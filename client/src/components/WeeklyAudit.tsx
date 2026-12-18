@@ -1,6 +1,7 @@
 import React from "react";
 import type { Goal } from "../../../shared/types";
 import { usePortfolio } from "../context/PortfolioContext";
+import { notify } from "../utils/notify";
 
 const WEEKLY_AUDIT_CHECKLIST = [
   { id: "w-1", text: "Every ticket moved to 'Done' has a verifiable GitHub commit, config file, or benchmark output logged." },
@@ -69,18 +70,26 @@ const SMARTER_PILLARS = [
 ];
 
 export const WeeklyAudit: React.FC<WeeklyAuditProps> = ({ goal }) => {
-  const { updateGoal, showToast } = usePortfolio();
+  const { updateGoal } = usePortfolio();
   const checks = goal.auditChecks || {};
   const checkedCount = WEEKLY_AUDIT_CHECKLIST.filter((item) => checks[item.id]).length;
 
   const handleToggle = async (itemId: string) => {
     const next = { ...checks, [itemId]: !checks[itemId] };
-    await updateGoal(goal.id, { auditChecks: next });
+    try {
+      await updateGoal(goal.id, { auditChecks: next });
+    } catch (err) {
+      notify.fromError(err, "Failed to update audit checklist");
+    }
   };
 
   const handleReset = async () => {
-    await updateGoal(goal.id, { auditChecks: {} });
-    showToast("Weekly sprint audit cleared");
+    try {
+      await updateGoal(goal.id, { auditChecks: {} });
+      notify.info("Weekly sprint audit cleared");
+    } catch (err) {
+      notify.fromError(err, "Failed to clear weekly audit");
+    }
   };
 
   return (

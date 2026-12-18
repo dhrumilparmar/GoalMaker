@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from "react";
 import type { Goal, Ticket, TicketStatus } from "../../../shared/types";
 import { usePortfolio } from "../context/PortfolioContext";
+import { notify } from "../utils/notify";
 import { ConfirmDialog } from "./ConfirmDialog";
 
 interface TicketDetailModalProps {
@@ -18,7 +19,7 @@ const STATUS_OPTIONS: { value: TicketStatus; label: string }[] = [
 ];
 
 export const TicketDetailModal: React.FC<TicketDetailModalProps> = ({ goal, ticket, onClose }) => {
-  const { updateTicket, deleteTicket, showToast } = usePortfolio();
+  const { updateTicket, deleteTicket } = usePortfolio();
   const [newSubtask, setNewSubtask] = useState("");
   const [url, setUrl] = useState("");
   const [metric, setMetric] = useState("");
@@ -46,35 +47,56 @@ export const TicketDetailModal: React.FC<TicketDetailModalProps> = ({ goal, tick
   if (!ticket) return null;
 
   const handleStatusChange = async (status: TicketStatus) => {
-    await updateTicket(goal.id, ticket.id, { status });
-    showToast(`Updated ${ticket.id} → ${status}`);
+    try {
+      await updateTicket(goal.id, ticket.id, { status });
+      notify.success(`Updated ${ticket.id} → ${status}`);
+    } catch (err) {
+      notify.fromError(err, "Failed to update ticket status");
+    }
   };
 
   const handleToggleSubtask = async (idx: number) => {
     const updated = (ticket.subtasks || []).map((st, i) =>
       i === idx ? { ...st, done: !st.done } : st
     );
-    await updateTicket(goal.id, ticket.id, { subtasks: updated });
+    try {
+      await updateTicket(goal.id, ticket.id, { subtasks: updated });
+    } catch (err) {
+      notify.fromError(err, "Failed to update subtask");
+    }
   };
 
   const handleAddSubtask = async () => {
     if (!newSubtask.trim()) return;
     const updated = [...(ticket.subtasks || []), { text: newSubtask.trim(), done: false }];
-    await updateTicket(goal.id, ticket.id, { subtasks: updated });
-    setNewSubtask("");
+    try {
+      await updateTicket(goal.id, ticket.id, { subtasks: updated });
+      setNewSubtask("");
+      notify.success(`Added subtask to ${ticket.id}`);
+    } catch (err) {
+      notify.fromError(err, "Failed to add subtask");
+    }
   };
 
   const handleSaveEvidence = async () => {
-    await updateTicket(goal.id, ticket.id, {
-      evidence: { url: url.trim(), metric: metric.trim(), notes: notes.trim() },
-    });
-    showToast(`Saved empirical evidence for ${ticket.id}`);
+    try {
+      await updateTicket(goal.id, ticket.id, {
+        evidence: { url: url.trim(), metric: metric.trim(), notes: notes.trim() },
+      });
+      notify.success(`Saved empirical evidence for ${ticket.id}`);
+    } catch (err) {
+      notify.fromError(err, "Failed to save evidence");
+    }
   };
 
   const handleConfirmDelete = async () => {
     setConfirmDeleteOpen(false);
-    await deleteTicket(goal.id, ticket.id);
-    onClose();
+    try {
+      await deleteTicket(goal.id, ticket.id);
+      onClose();
+    } catch (err) {
+      notify.fromError(err, "Failed to delete ticket");
+    }
   };
 
   const subs = ticket.subtasks || [];

@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import type { Goal, Ticket, TicketStatus } from "../../../shared/types";
 import { usePortfolio } from "../context/PortfolioContext";
+import { notify } from "../utils/notify";
 
 interface KanbanBoardProps {
   goal: Goal;
@@ -25,7 +26,7 @@ export const KanbanBoard: React.FC<KanbanBoardProps> = ({
   priorityFilter,
   onSelectTicket,
 }) => {
-  const { updateTicket, showToast } = usePortfolio();
+  const { updateTicket } = usePortfolio();
   const [draggedId, setDraggedId] = useState<string | null>(null);
   const [dragOverCol, setDragOverCol] = useState<TicketStatus | null>(null);
 
@@ -46,8 +47,12 @@ export const KanbanBoard: React.FC<KanbanBoardProps> = ({
     const ticket = goal.tickets.find((t) => t.id === draggedId);
     setDraggedId(null);
     if (!ticket || ticket.status === targetStatus) return;
-    await updateTicket(goal.id, ticket.id, { status: targetStatus });
-    showToast(`Moved ${ticket.id} → ${targetStatus}`);
+    try {
+      await updateTicket(goal.id, ticket.id, { status: targetStatus });
+      notify.success(`Moved ${ticket.id} → ${targetStatus}`);
+    } catch (err) {
+      notify.fromError(err, "Failed to move ticket");
+    }
   };
 
   return (

@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from "react";
 import type { Goal, TicketPriority } from "../../../shared/types";
 import { usePortfolio } from "../context/PortfolioContext";
+import { notify } from "../utils/notify";
 
 interface CreateTicketModalProps {
   open: boolean;
@@ -51,7 +52,10 @@ export const CreateTicketModal: React.FC<CreateTicketModalProps> = ({ open, goal
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!title.trim()) return;
+    if (!title.trim()) {
+      notify.warning("Ticket title is required");
+      return;
+    }
 
     const subtasks = subtasksText
       .split("\n")
@@ -98,6 +102,8 @@ export const CreateTicketModal: React.FC<CreateTicketModalProps> = ({ open, goal
       setFact("");
       setSubtasksText("");
       onClose();
+    } catch (err) {
+      notify.fromError(err, "Failed to create ticket");
     } finally {
       setSubmitting(false);
     }

@@ -7,6 +7,7 @@ import {
   validateEmail,
   validateUsername,
 } from "../utils/passwordValidation";
+import { notify } from "../utils/notify";
 import "../styles/auth.css";
 
 export const SignupPage: React.FC = () => {
@@ -41,19 +42,25 @@ export const SignupPage: React.FC = () => {
     const uErr = validateUsername(username);
     if (uErr) {
       setError(uErr);
+      notify.warning(uErr);
       return;
     }
     const eErr = validateEmail(email);
     if (eErr) {
       setError(eErr);
+      notify.warning(eErr);
       return;
     }
     if (!isPasswordStrong(password)) {
-      setError("Please satisfy all password requirements before continuing.");
+      const msg = "Please satisfy all password requirements before continuing.";
+      setError(msg);
+      notify.warning(msg);
       return;
     }
     if (password !== confirmPassword) {
-      setError("Password and confirm password do not match.");
+      const msg = "Password and confirm password do not match.";
+      setError(msg);
+      notify.warning(msg);
       return;
     }
 
@@ -67,7 +74,9 @@ export const SignupPage: React.FC = () => {
       });
       navigate("/goals", { replace: true });
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Signup failed");
+      const msg = err instanceof Error ? err.message : "Signup failed";
+      setError(msg);
+      notify.error(msg);
     } finally {
       setSubmitting(false);
     }

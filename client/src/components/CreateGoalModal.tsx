@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from "react";
 import type { Ticket } from "../../../shared/types";
 import { usePortfolio } from "../context/PortfolioContext";
+import { notify } from "../utils/notify";
 
 interface CreateGoalModalProps {
   open: boolean;
@@ -11,7 +12,7 @@ interface CreateGoalModalProps {
 const ACCENT_PALETTE = ["#6366f1", "#10b981", "#f59e0b", "#ec4899", "#0ea5e9"];
 
 export const CreateGoalModal: React.FC<CreateGoalModalProps> = ({ open, onClose, onCreated }) => {
-  const { goals, createGoal, showToast } = usePortfolio();
+  const { goals, createGoal } = usePortfolio();
   const [title, setTitle] = useState("");
   const [category, setCategory] = useState("Cloud & AI Infrastructure");
   const [timeframe, setTimeframe] = useState("");
@@ -39,7 +40,7 @@ export const CreateGoalModal: React.FC<CreateGoalModalProps> = ({ open, onClose,
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!title.trim() || !prefix.trim()) {
-      showToast("Goal Title and Ticket Key Prefix are required");
+      notify.warning("Goal Title and Ticket Key Prefix are required");
       return;
     }
 
@@ -49,7 +50,7 @@ export const CreateGoalModal: React.FC<CreateGoalModalProps> = ({ open, onClose,
       .replace(/[^A-Z0-9]/g, "")
       .slice(0, 6);
     if (!cleanPrefix) {
-      showToast("Ticket Key Prefix must contain letters or numbers");
+      notify.warning("Ticket Key Prefix must contain letters or numbers");
       return;
     }
 
@@ -114,6 +115,8 @@ export const CreateGoalModal: React.FC<CreateGoalModalProps> = ({ open, onClose,
       setEmotion("");
       onClose();
       onCreated(created.id);
+    } catch (err) {
+      notify.fromError(err, "Failed to create goal");
     } finally {
       setSubmitting(false);
     }
